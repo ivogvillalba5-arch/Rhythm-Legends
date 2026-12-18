@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dictado</title>
+<meta name="description" content="Dictado rítmico y melódico en cuadrilla y partitura, con versiones para mandar a cada alumno.">
+<meta name="theme-color" content="#16213e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5fa;--paper:#fff;--ink:#16213e;--mut:#5d6781;--line:#dde2ee;--soft:#eceff7;--acc:#2f55e4;--onacc:#fff;--ok:#16935f;--okbg:#dcf3e8;--bad:#d2334a;--badbg:#fbe1e5;--warn:#c98a06;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:0 16px;font-weight:700;background:var(--soft);touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible,.cell:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.pri{background:var(--acc);color:var(--onacc)}
+.ghost{background:none;color:var(--mut);font-weight:600}
+input,select{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:0 12px;font-size:16px}
+main{max-width:720px;margin:0 auto;padding:16px 16px 40px}
+h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.015em}
+.view[hidden]{display:none}
+.mut{color:var(--mut)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.hero{display:grid;gap:6px;margin:10px 0 18px}
+.hero h1{font-size:clamp(40px,11vw,60px);font-weight:800}
+.hero p{margin:0;color:var(--mut);font-size:17px;max-width:40ch}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.mode{display:grid;gap:10px;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:18px;min-height:0;font-weight:500}
+.mode b{font-size:22px;font-weight:800}
+.mode svg{width:100%;height:70px}
+.sent{background:var(--ink);color:#fff;border-radius:22px;padding:18px;display:grid;gap:10px;margin-bottom:14px}
+.sent small{color:#b7c0da}
+.sent b{font-size:22px}
+.sent .pri{background:#fff;color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.stats div{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px}
+.stats b{display:block;font-size:26px;font-weight:800}
+.stats span{font-size:13px;color:var(--mut)}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+</style>
+<section class="view" id="vHome">
+  <div class="hero"><h1>Dictado</h1><p>Escuchá, escribilo en la cuadrilla o en el pentagrama y mirá la partitura.</p></div>
+  <div id="sentBox"></div>
+  <div class="modes">
+    <button class="mode" data-start="r">
+      <svg id="artR" viewBox="0 0 300 70" aria-hidden="true"></svg>
+      <b>Dictado rítmico</b><span class="mut">Negras, corcheas, semicorcheas, silencios, puntillos, ligaduras y tresillos en cuadrilla.</span>
+    </button>
+    <button class="mode" data-start="m">
+      <svg id="artM" viewBox="0 0 300 70" aria-hidden="true"></svg>
+      <b>Dictado melódico</b><span class="mut">En clave de sol o de fa. Elegís las notas en el teclado.</span>
+    </button>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="links"><button id="toProfe">Armar una versión para un alumno</button></div>
+</section>
+
+<style>
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.top h2{flex:1;font-size:20px}
+.top .ghost{padding:0 10px}
+.prog{height:6px;background:var(--soft);border-radius:9px;overflow:hidden;margin-bottom:14px}
+.prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.ctl{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;margin-bottom:12px}
+.play{min-height:64px;min-width:64px;border-radius:50%;background:var(--acc);color:#fff;padding:0;display:grid;place-items:center}
+.play svg{width:26px;height:26px}
+.ctl .info{display:grid;gap:2px}
+.ctl .info b{font-size:17px}
+.ctl .info span{font-size:14px;color:var(--mut)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{min-height:40px;padding:0 14px;border-radius:99px;background:var(--paper);border:1.5px solid var(--line);font-weight:600;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.score{border-radius:20px;background:var(--paper);border:1px solid var(--line);padding:10px 6px;overflow-x:auto}
+.score svg{display:block}
+.lbl{font-size:13px;font-weight:700;color:var(--mut);margin:16px 2px 8px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.acts .pri{grid-column:1/-1;min-height:56px;font-size:17px}
+.res{margin-top:14px;padding:14px 16px;border-radius:16px;font-weight:700;display:flex;gap:10px;align-items:center}
+.res.ok{background:var(--okbg);color:var(--ok)}.res.bad{background:var(--badbg);color:var(--bad)}.res.mid{background:#fdf1d6;color:#8a5f00}
+.res b{font-size:24px}
+/* cuadrilla */
+.grid{display:flex;flex-wrap:wrap;gap:12px 8px}
+.grid.ans .cell{cursor:default}
+.optd{margin-bottom:12px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:0 14px}
+.optd summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;font-weight:700;cursor:pointer;list-style:none}
+.optd summary::-webkit-details-marker{display:none}
+.optd summary::after{content:'Cambiar';color:var(--acc);font-size:14px}
+.optd[open] summary::after{content:'Listo'}
+.optd .opts{padding-bottom:14px;margin:0}
+.bar{display:contents}
+.beat{display:grid;gap:6px}
+.bh{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--mut);padding:0 2px;min-height:26px}
+.bh button{min-height:26px;padding:0 8px;border-radius:8px;font-size:12px;background:var(--soft)}
+.bh button[aria-pressed=true]{background:var(--ink);color:#fff}
+.cells{display:flex;gap:3px;background:var(--soft);padding:3px;border-radius:14px}
+.cell{width:38px;height:50px;border-radius:11px;background:var(--paper);display:grid;place-items:center;position:relative;padding:0;min-height:0;font-weight:800}
+.cell.t3{width:51px}
+.cell[data-s="1"]::after{content:"";width:18px;height:18px;border-radius:50%;background:var(--ink)}
+.cell[data-s="2"]{background:#fff;color:var(--mut)}
+.cell[data-s="2"]::after{content:"";width:14px;height:22px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 22'%3E%3Cpath d='M4 1l6 7-4 4 5 6c-3-1-6 0-5 3-3-3-2-6 1-6L2 9l4-4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 22'%3E%3Cpath d='M4 1l6 7-4 4 5 6c-3-1-6 0-5 3-3-3-2-6 1-6L2 9l4-4z'/%3E%3C/svg%3E") center/contain no-repeat}
+.cell.sus::before{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:6px;margin-top:-3px;background:var(--ink);opacity:.22}
+.cell.c-ok{box-shadow:inset 0 0 0 3px var(--ok)}
+.cell.c-bad{box-shadow:inset 0 0 0 3px var(--bad);background:var(--badbg)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin-top:10px}
+.leg i{display:inline-block;vertical-align:-3px;margin-right:6px}
+/* teclado */
+.kb{position:relative;display:flex;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x proximity;gap:3px}
+.key{flex:0 0 46px;height:132px;border-radius:0 0 12px 12px;background:#fff;border:1.5px solid var(--line);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 0 10px;font-size:13px;font-weight:700;min-height:0;scroll-snap-align:start}
+.key small{font-size:11px;color:var(--mut);font-weight:600}
+.key.tonic{background:#eef2ff;border-color:#c7d2fb}
+.key:active{background:var(--soft)}
+.mel-acts{display:flex;gap:8px;margin-top:10px}
+</style>
+<section class="view" id="vEx" hidden>
+  <div class="top"><button class="ghost" id="exBack" aria-label="Volver">‹ Volver</button><h2 id="exTitle"></h2><span class="mut" id="exCount"></span></div>
+  <div class="prog"><i id="exProg"></i></div>
+  <div class="ctl"><button class="play" id="exPlay" aria-label="Escuchar"></button><div class="info"><b id="exInfo"></b><span id="exSub"></span></div></div>
+  <div id="exOpts"></div>
+  <div id="exInput"></div>
+  <div id="exRes"></div>
+  <div class="acts" id="exActs"></div>
+</section>
+
+<style>
+.form{display:grid;gap:14px}
+.form label{display:grid;gap:6px;font-size:14px;font-weight:700;color:var(--mut)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.out{background:var(--ink);color:#fff;border-radius:20px;padding:18px;display:grid;gap:10px;margin-top:6px}
+.out code{font-size:13px;word-break:break-all;color:#c9d2ee}
+.out .row button{background:#fff;color:var(--ink)}
+.done{display:grid;gap:12px;text-align:center;padding:20px 0}
+.done b{font-size:64px;font-weight:800;line-height:1}
+</style>
+<section class="view" id="vProfe" hidden>
+  <div class="top"><button class="ghost" data-home aria-label="Volver">‹ Volver</button><h2>Armar una versión</h2></div>
+  <p class="mut" style="margin:0 0 14px">Elegís qué entra, la app arma los ejercicios y te da un link. Cada alumno que lo abra hace exactamente los mismos ejercicios y te puede mandar el resultado.</p>
+  <div class="form card">
+    <div class="two"><label>Nombre de la versión<input id="pName" placeholder="Semana 3: corcheas"></label><label>Para<input id="pFor" placeholder="Nombre del alumno o grupo"></label></div>
+    <label>Tipo de dictado<div class="checks" id="pType"></div></label>
+    <div id="pFig"></div>
+    <div class="two"><label>Ejercicios<select id="pN"><option>5</option><option selected>8</option><option>10</option><option>15</option></select></label><label>Escuchas por ejercicio<select id="pRep"><option value="0">Sin límite</option><option value="2">2</option><option value="3" selected>3</option><option value="5">5</option></select></label></div>
+    <button class="pri" id="pMake">Crear link</button>
+  </div>
+  <div id="pOut"></div>
+</section>
+
+<section class="view" id="vDone" hidden></section>
+
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<style>#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw;text-align:center;z-index:20}#toast.on{opacity:1}</style>
+<script src="vendor/vexflow.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
