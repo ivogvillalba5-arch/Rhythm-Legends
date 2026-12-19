@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Press+Start+2P&family=Cormorant+Garamond:ital,wght@1,600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f5fa;--paper:#fff;--ink:#16213e;--mut:#5d6781;--line:#dde2ee;--soft:#eceff7;--acc:#2f55e4;--onacc:#fff;--ok:#16935f;--okbg:#dcf3e8;--bad:#d2334a;--badbg:#fbe1e5;--warn:#c98a06;color-scheme:light}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -104,12 +104,69 @@ blockquote cite{font-style:normal;font-size:13px;color:#F2B705;font-weight:700}
 .prac b{font-size:18px}
 .bossi h1{color:#8a5f00}
 .big{min-height:56px;font-size:17px}
+.goon{display:grid;justify-items:start;gap:2px;width:100%;text-align:left;padding:16px 18px;margin:0 0 16px;background:var(--acc);color:var(--onacc);border-radius:20px}
+.goon small{font-size:13px;font-weight:700;opacity:.8}.goon b{font-size:22px;line-height:1.15}.goon span{font-size:14px;font-weight:600}
 .dice{justify-self:center;min-height:40px;padding:0 16px;border-radius:99px;font-size:14px}
 .sw{display:flex;gap:10px;flex-wrap:wrap}
 .sw button{width:44px;height:44px;border-radius:50%;padding:0;min-height:0;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
 .sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
 .avbig{display:grid;place-items:center;margin:4px 0 0}
 .avbig svg{width:120px;height:120px}
+
+/* ===== Tema: pergamino 8-bit (El camino del peregrino) ===== */
+:root{--bg:#ead6a4;--paper:#fbf3dc;--ink:#2b1a0a;--mut:#6b5236;--line:#2b1a0a;--soft:#efe0b8;--acc:#f2b705;--onacc:#2b1a0a}
+*{border-radius:0!important}
+body{background:#ead6a4 url(pergamino.jpg) top center/100% auto repeat-y}
+h1,h2,.brand,.lvl .tx b,.intro h1,.node,.pill,.pri,.seg2 button,.intro small,.sec{font-family:"Press Start 2P",monospace!important;font-weight:400!important}
+.me h1{font-size:16px;line-height:1.5}.brand{font-size:10px}.lvl .tx b{font-size:11px;line-height:1.6}.intro h1{font-size:17px;line-height:1.5}h2{font-size:12px}.pill{font-size:9px}.pri{font-size:11px}.seg2 button{font-size:10px}.intro small,.sec{font-size:9px}
+.card,.pill,.seg2,.node,.pri{border:3px solid #2b1a0a!important;box-shadow:4px 4px 0 #2b1a0a}
+.card,.pill{background:#fbf3dcee}
+.node{border-radius:50%!important;background:#f3e6c2;color:#8a7350;opacity:1!important}
+.node:disabled{opacity:1!important}
+.node.done{background:#2a8a6a;color:#fff}.lvl:nth-child(4n+2) .node.done{background:#1f5f8b}.lvl:nth-child(4n+3) .node.done{background:#5b3a8c}.lvl:nth-child(4n) .node.done{background:#b3241d}
+.node.open{background:#f2b705;color:#2b1a0a;box-shadow:0 0 0 6px #f2b70555,4px 4px 0 #2b1a0a}
+.node.boss{background:#f2b705;color:#2b1a0a;border-width:4px!important}.node.boss:disabled{background:#f6dc8a;color:#6b5236}
+.map svg.path path{stroke:#5a3a16;stroke-opacity:.7;stroke-dasharray:1 12!important;stroke-linecap:round!important;stroke-width:6!important}
+.seg2{background:#efe0b8ee}.seg2 button[aria-pressed=true]{background:#f2b705;color:#2b1a0a}
+.pri{background:#f2b705;color:#2b1a0a}
+.intro blockquote{background:#2b1a0a;border:3px solid #2b1a0a;box-shadow:4px 4px 0 #6b5236}blockquote cite{color:#f2b705}
+.mut,#mapIntro{color:#5a4128}
+
+.intro small,.sec{font-family:Figtree,system-ui,sans-serif!important;font-weight:700!important;font-size:13px!important}
+.brand{font-family:Figtree,system-ui,sans-serif!important;font-size:15px!important;font-weight:800!important;color:#2b1a0a}
+.brand small{display:none}.brand svg path,.brand svg rect{fill:#2b1a0a}
+.me h1{font-size:18px}
+.pill{background:none!important;border:0!important;box-shadow:none!important;padding:0;font-family:Figtree,system-ui,sans-serif!important;font-size:14px!important;font-weight:800!important}
+.me .pills{gap:14px}
+.goon{border:3px solid #2b1a0a;box-shadow:4px 4px 0 #2b1a0a;border-radius:0!important;background:#f2b705;color:#2b1a0a}
+.goon b{font-family:"Press Start 2P",monospace;font-weight:400;font-size:15px;line-height:1.5;margin:4px 0}
+#mapIntro{color:#3b2716;font-weight:600}
+.lvl .tx span{color:#3b2716;font-weight:600}
+.node.open{box-shadow:4px 4px 0 #2b1a0a}
+
+.cartela{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px auto 16px;padding:10px 14px;background:#fbf3dcee;border:3px double #2b1a0a;outline:3px solid #2b1a0a;outline-offset:3px;box-shadow:7px 7px 0 #2b1a0a55;width:fit-content}
+.cartela div{display:grid;text-align:center;line-height:1.3}
+.cartela b{font-family:"Press Start 2P",monospace;font-weight:400;font-size:15px;color:#a8231a}
+.cartela small{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:17px;font-weight:600;color:#2b1a0a}
+.cartela .rombo-l,.cartela .rombo-r{width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v1H3zM2 1h3v1H2zM1 2h5v1H1zM0 3h7v1H0zM1 4h5v1H1zM2 5h3v1H2zM3 6h1v1H3z' fill='%232b1a0a'/%3E%3Cpath d='M3 1h1v1H3zM2 2h3v1H2zM1 3h5v1H1zM2 4h3v1H2zM3 5h1v1H3z' fill='%23a8231a'/%3E%3C/svg%3E") center/contain no-repeat}
+.floron{margin:-4px 0}.floron svg{width:150px;height:36px;display:block;margin:0 auto}
+.capi{float:left;font-family:"Press Start 2P",monospace;font-size:30px;line-height:1;padding:10px 8px 8px;margin:4px 10px 0 0;background:#a8231a;color:#fbf3dc;border:3px solid #2b1a0a;box-shadow:3px 3px 0 #2b1a0a}
+.intro .card p::after{content:"";display:block;clear:both}
+.stars{gap:4px}.stars svg.seal{width:22px;height:22px}
+svg.seal{filter:drop-shadow(1px 2px 0 #2b1a0a44)}
+.bigstars svg.seal{width:72px;height:72px}
+.kst em svg.seal{width:16px;height:16px}
+.me .avb{position:relative}.me .avb>svg:not(.carga){position:relative;z-index:1}
+.me .avb::after{z-index:2}
+.me .avb svg.carga{position:absolute;right:-16px;top:-16px;width:36px;height:36px;z-index:0;filter:drop-shadow(2px 2px 0 #2b1a0a55)}
+.cae{display:flex;align-items:flex-end;justify-content:center;gap:10px;height:120px;margin-bottom:2px}
+.cae .cruz{width:64px;height:100px}.cae .cruz svg{width:100%;height:100%}
+.cae .yo svg{width:90px;height:90px;display:block}
+.cae .fardo svg{width:34px;height:34px}
+@media (prefers-reduced-motion:no-preference){.cae .fardo{animation:rueda 1.4s .3s ease-in both}}
+@keyframes rueda{0%{transform:translate(-40px,-60px) rotate(0)}100%{transform:translate(10px,8px) rotate(200deg)}}
+.done b.cayo{font-family:"Press Start 2P",monospace;font-weight:400;font-size:13px;line-height:1.6;color:#a8231a}
+.done blockquote.small{margin:0 2px}
 </style>
 </head>
 <body>
@@ -135,9 +192,10 @@ blockquote cite{font-style:normal;font-size:13px;color:#F2B705;font-weight:700}
 .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 </style>
 <section class="view" id="vHome">
-  <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 4 7l4.5 4L12 4l3.5 7L20 7l1 11z" fill="#F2B705"/><rect x="3" y="19" width="18" height="2.4" rx="1" fill="#F2B705"/></svg><span>Rhythm Legends<small>El camino del peregrino</small></span></div>
+  <div class="cartela"><span class="rombo-l"></span><div><b>Rhythm Legends</b><small>El camino del peregrino</small></div><span class="rombo-r"></span></div>
   <div class="me" id="me"></div>
   <div id="sentBox"></div>
+  <button class="goon" id="goOn"></button>
   <div class="seg2" role="tablist"><button data-map="r">Rítmico</button><button data-map="m">Melódico</button></div>
   <p class="mut" id="mapIntro" style="margin:8px 2px 0;font-size:14px"></p>
   <div class="map" id="map"></div>
