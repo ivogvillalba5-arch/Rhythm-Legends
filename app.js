@@ -1,4 +1,4 @@
-/* Dictado rítmico y melódico. Sin dependencias salvo VexFlow (vendor/vexflow.js) para la partitura. */
+/* Rhythm Legends: dictado rítmico y melódico. Sin dependencias salvo VexFlow (vendor/vexflow.js) para la partitura. */
 (()=>{
 const VF=window.Vex&&(Vex.Flow||Vex);
 const $=s=>document.querySelector(s);
@@ -302,6 +302,17 @@ const LEVELS={
  r:[{t:'Negras y corcheas',figs:['8'],ts:4,b:1,bpm:70},{t:'Silencios',figs:['8','r'],ts:4,b:1,bpm:70},{t:'Semicorcheas',figs:['8','16'],ts:4,b:1,bpm:66},{t:'Semis y silencios',figs:['8','16','r'],ts:4,b:1,bpm:66},{t:'Puntillos',figs:['8','16','dot'],ts:4,b:1,bpm:66},{t:'Ligaduras',figs:['8','16','tie'],ts:4,b:2,bpm:70},{t:'Síncopas',figs:['8','16','sync','r'],ts:4,b:1,bpm:70},{t:'Tresillos',figs:['8','3','r'],ts:4,b:1,bpm:66},{t:'En 3/4',figs:['8','16','r','dot'],ts:3,b:2,bpm:72},{t:'Todo junto',figs:['8','16','r','dot','tie','3','sync'],ts:4,b:2,bpm:72}],
  m:[{t:'Sol: notas vecinas',c:'g',lv:'step',figs:[],b:1},{t:'Sol: con corcheas',c:'g',lv:'step',figs:['8'],b:2},{t:'Sol: con saltos',c:'g',lv:'leap',figs:['8'],b:2},{t:'Fa: notas vecinas',c:'f',lv:'step',figs:[],b:1},{t:'Fa: con corcheas',c:'f',lv:'step',figs:['8'],b:2},{t:'Fa: con saltos',c:'f',lv:'leap',figs:['8','dot'],b:2}]
 };
+const PLACE={r:["Ciudad de Destrucción", "Pantano del Desaliento", "La Puerta Estrecha", "Casa del Intérprete", "La Cruz", "Colina Dificultad", "Palacio Hermoso", "Valle de Humillación", "Feria de Vanidad", "Castillo de la Duda"],m:["Río de Agua de Vida", "Montañas Deliciosas", "Tierra Encantada", "Tierra de Beulá", "El Río", "Ciudad Celestial"]};
+const TEACH={"r": [["Cristiano lee el Libro, descubre la carga que lleva en la espalda y decide salir de su ciudad, aunque nadie lo acompañe.", "Todo camino empieza con una decisión. No necesitás saberlo todo: Dios te pide dar el primer paso.", "Venid a mí todos los que estáis trabajados y cargados, que yo os haré descansar.", "Mateo 11:28"], ["Por el peso de la carga, Cristiano se hunde en un pantano. Su compañero se vuelve atrás, pero llega Ayuda y lo saca.", "El desánimo le llega a todos. Si te hundís, pedí ayuda: Él te levanta y endereza tus pasos.", "E hízome sacar de un lago de miseria, del lodo cenagoso; y puso mis pies sobre peña, y enderezó mis pasos.", "Salmo 40:2"], ["Cristiano llega a una puerta angosta. Golpea, Buena Voluntad le abre y lo hace pasar de un tirón.", "El camino se abre a quien golpea la puerta. Volvé a pedir con fe.", "Pedid, y se os dará; buscad, y hallaréis; llamad, y se os abrirá.", "Mateo 7:7"], ["En la casa del Intérprete, Cristiano ve escenas que le enseñan lecciones para el viaje. Mira y escucha antes de seguir.", "Antes de hacer cualquier cosa, escuchá la voz de Dios.", "Oirá el sabio, y aumentará el saber; y el entendido adquirirá consejo.", "Proverbios 1:5"], ["Frente a la cruz, la carga se suelta de los hombros de Cristiano, rueda y desaparece. Sigue el camino liviano y con alegría.", "Soltá en la cruz toda carga que no venga de Cristo.", "Porque mi yugo es fácil, y ligera mi carga.", "Mateo 11:30"], ["Ante una colina empinada, otros toman atajos y se pierden. Cristiano elige subir por el camino difícil.", "En todo tiempo, el Señor te da la capacidad de seguir adelante. La dificultad es tu oportunidad de verlo claramente.", "Los que esperan a Jehová tendrán nuevas fuerzas; levantarán las alas como águilas, correrán, y no se cansarán.", "Isaías 40:31"], ["En el Palacio Hermoso, Cristiano descansa, comparte la mesa y recibe una armadura para lo que viene.", "Descansar también es parte del camino. En Él te preparás para lo que viene.", "Vestíos de toda la armadura de Dios, para que podáis estar firmes.", "Efesios 6:11"], ["En el valle, Cristiano enfrenta a Apolión. Cae, pero se levanta y lo vence con firmeza.", "Cuando algo cuesta, no huyas: enfrentalo paso a paso, firme en Él.", "Resistid al diablo, y de vosotros huirá.", "Santiago 4:7"], ["En la Feria de Vanidad todo está a la venta y todos gritan. Cristiano y Fiel no se dejan distraer.", "Hay mucho ruido alrededor, pero no te distraigas: poné la mirada y el oído en aquel que te llamó.", "El mundo se pasa, y su concupiscencia; mas el que hace la voluntad de Dios, permanece para siempre.", "1 Juan 2:17"], ["El Gigante Desesperación encierra a Cristiano y a Esperanza en el Castillo de la Duda. Hasta que recuerda que tiene en el pecho una llave llamada Promesa, que abre todas las puertas.", "Nunca estás tan encerrado como parece: Su promesa es tu llave. Usá todo lo que Él te dio para vencer.", "Mantengamos firme la profesión de nuestra fe sin fluctuar; que fiel es el que prometió.", "Hebreos 10:23"]], "m": [["Junto a un río de agua clara y prados verdes, los peregrinos beben, descansan y recuperan fuerzas.", "Tomate un tiempo para detenerte. En Él encontrás descanso y fuerzas nuevas para seguir el camino.", "Junto a aguas de reposo me pastoreará.", "Salmo 23:2"], ["En las Montañas Deliciosas, unos pastores les prestan un catalejo y desde allí ven a lo lejos la puerta de la ciudad.", "Mirar la meta da fuerzas para el camino. Como en una melodía, no importa cada nota suelta, sino el propósito eterno que Dios tiene para vos.", "Alzaré mis ojos a los montes, de donde vendrá mi socorro.", "Salmo 121:1"], ["En la Tierra Encantada el aire da sueño. Para no dormirse, los peregrinos conversan y se mantienen atentos.", "No te dejes adormecer por la comodidad. Mantenete despierto y atento a Su voz.", "No durmamos como los demás; antes velemos y seamos templados.", "1 Tesalonicenses 5:6"], ["En Beulá el aire es dulce, se escuchan cantos y se ve la ciudad cerca. Es tiempo de alegría.", "Hay tiempos de alegría en el camino: disfrutalos y alabá a Dios con una canción nueva.", "Cantad a Jehová canción nueva; cantad a Jehová, toda la tierra.", "Salmo 96:1"], ["Para llegar hay que cruzar un río profundo. Cristiano teme hundirse, pero Esperanza lo sostiene y le recuerda que el fondo es firme.", "Cuando el miedo te quiera hundir, recordá que Él va a tu lado en cada paso.", "Cuando pasares por las aguas, yo seré contigo; y por los ríos, no te anegarán.", "Isaías 43:2"], ["Del otro lado los reciben con trompetas y cantos, y entran por las puertas de la Ciudad Celestial.", "Cristiano llegó al fin de la carrera. A vos te queda mucho camino por delante: te esperan más aventuras.", "He peleado la buena batalla, he acabado la carrera, he guardado la fe.", "2 Timoteo 4:7"]]};
+function renderIntro(k,i){const [b,e,v,ref]=TEACH[k][i],l=LEVELS[k][i],st=DB.lv[k+i]||0,boss=i===LEVELS[k].length-1;
+ $('#vIntro').innerHTML=`<div class="top"><button class="ghost" data-home>‹ Mapa</button><h2>Etapa ${i+1}</h2></div>
+ <div class="intro${boss?' bossi':''}"><span class="mut">${k==='r'?'El camino del ritmo':'El camino de la melodía'}${boss?' · etapa final':''}</span><h1>${esc(PLACE[k][i])}</h1>${st?`<div class="stars">${[1,2,3].map(n=>STAR(st>=n)).join('')}</div>`:''}
+ <div class="card"><small>En el libro</small><p>${esc(b)}</p></div>
+ <blockquote><p>“${esc(v)}”</p><cite>${esc(ref)} (Reina-Valera 1909)</cite></blockquote>
+ <div class="card"><small>La enseñanza</small><p>${esc(e)}</p></div>
+ <div class="card prac"><small>Qué vas a practicar</small><b>${esc(l.t)}</b><span class="mut">5 ejercicios · necesitás 60 % para avanzar</span></div>
+ <button class="pri big" id="goStage">${st?'Volver a recorrer esta etapa':'Empezar la etapa'}</button></div>`;
+ $('#goStage').onclick=()=>startLevel(k,i);view('vIntro');scrollTo(0,0)}
 DB.lv=DB.lv||{};DB.pts=DB.pts||0;DB.ava=DB.ava||null;
 let MAP=DB.map||'r',COMBO=0,RUN=0;
 const STAR=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="${on?'#f2b705':'#dde2ee'}" stroke="${on?'#d99a00':'none'}" stroke-width="1"/></svg>`;
@@ -364,16 +375,17 @@ function renderAva(){
 }
 /* mapa */
 function renderMap(){
+ $('#mapIntro').textContent=MAP==='r'?'El camino del ritmo: de la Ciudad de Destrucción hasta vencer al Gigante Desesperación en el Castillo de la Duda.':'El camino de la melodía: cruzá el río y llegá a la Ciudad Celestial.';
  document.querySelectorAll('[data-map]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.map===MAP));
  const L=LEVELS[MAP],X=[3,26,44,20];
  const firstOpen=L.findIndex((_,i)=>unlocked(MAP,i)&&!DB.lv[lvKey(MAP,i)]);
  $('#map').innerHTML=L.map((l,i)=>{const st=DB.lv[lvKey(MAP,i)]||0,un=unlocked(MAP,i),cl=st?'done':i===firstOpen?'open':'';
-  return `<div class="lvl" style="margin-left:${X[i%4]}%"><button class="node ${cl}" data-lvl="${i}" ${un?'':'disabled'} aria-label="Nivel ${i+1}: ${esc(l.t)}${un?'':', bloqueado'}">${un?i+1:LOCK}</button><div class="tx"><b>${esc(l.t)}</b>${un?`<div class="stars">${[1,2,3].map(n=>STAR(st>=n)).join('')}</div>`:'<span>Pasá el anterior</span>'}</div></div>`}).join('');
+  return `<div class="lvl" style="margin-left:${X[i%4]}%"><button class="node ${cl}${i===L.length-1?' boss':''}" data-lvl="${i}" ${un?'':'disabled'} aria-label="Nivel ${i+1}: ${esc(l.t)}${un?'':', bloqueado'}">${un?i+1:LOCK}</button><div class="tx"><b>${esc(PLACE[MAP][i])}</b><span>${esc(l.t)}</span>${un?`<div class="stars">${[1,2,3].map(n=>STAR(st>=n)).join('')}</div>`:''}</div></div>`}).join('');
  requestAnimationFrame(()=>{const m=$('#map'),r=m.getBoundingClientRect(),pts=[...m.querySelectorAll('.node')].map(n=>{const q=n.getBoundingClientRect();return [q.left-r.left+q.width/2,q.top-r.top+q.height/2]});
   const d=pts.map((p,i)=>i?`C ${pts[i-1][0]} ${(pts[i-1][1]+p[1])/2}, ${p[0]} ${(pts[i-1][1]+p[1])/2}, ${p[0]} ${p[1]}`:`M ${p[0]} ${p[1]}`).join(' ');
   m.insertAdjacentHTML('afterbegin',`<svg class="path" aria-hidden="true"><path d="${d}" fill="none" stroke="#c9d1e6" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/></svg>`)});
 }
-function startLevel(k,i){const l=LEVELS[k][i];const o={...DEF[k],...l,rep:0};start(o,{...o,lvl:{k,i},name:`Nivel ${i+1} · ${l.t}`,n:5,seed:Math.floor(Math.random()*1e9),id:'L'+k+i})}
+function startLevel(k,i){const l=LEVELS[k][i];const o={...DEF[k],...l,rep:0};start(o,{...o,lvl:{k,i},name:PLACE[k][i],n:5,seed:Math.floor(Math.random()*1e9),id:'L'+k+i})}
 
 /* festejo */
 function confetti(n=40){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('#confetti'),cols=['#2f55e4','#f2b705','#16935f','#ff6b6b','#16213e','#ff9f43'];
@@ -397,9 +409,9 @@ function finishLevel(){
  const next=LEVELS[k][i+1];
  $('#vDone').innerHTML=`<div class="top"><button class="ghost" data-home>‹ Mapa</button><h2>${esc(SET.name)}</h2></div>
   <div class="done card"><div class="bigstars">${[1,2,3].map(n=>`<span class="${st>=n?'on':''}" style="animation-delay:${n*.25}s">${STAR(st>=n)}</span>`).join('')}</div>
-  <b>${avg}%</b><span style="font-size:20px;font-weight:800">${st?(st===3?'¡Perfecto, tres estrellas!':'¡Nivel superado!'):'Casi: necesitás 60 % para pasar'}</span>
-  <span class="mut">Ganaste ${fmtN(RUN)} puntos en este nivel${st>prev&&prev?' · mejoraste tu marca':''}</span>
-  ${st&&next?`<button class="pri" id="lvNext">Siguiente nivel: ${esc(next.t)}</button>`:''}<button id="lvAgain">${st?'Repetir para más estrellas':'Intentar de nuevo'}</button></div>`;
+  <b>${avg}%</b><span style="font-size:20px;font-weight:800">${st?(i===LEVELS[k].length-1?(k==='r'?'¡Venciste al Gigante Desesperación!':'¡Entraste a la Ciudad Celestial!'):st===3?'¡Perfecto, tres estrellas!':`¡Llegaste a ${PLACE[SET.lvl.k][SET.lvl.i]}!`):'Casi: necesitás 60 % para pasar'}</span>
+  <span class="mut">${esc(LEVELS[k][i].t)} · ganaste ${fmtN(RUN)} puntos${st>prev&&prev?' · mejoraste tu marca':''}</span>
+  ${st?`<blockquote class="small"><p>“${esc(TEACH[k][i][2])}”</p><cite>${esc(TEACH[k][i][3])}</cite></blockquote>`:''}${st&&next?`<button class="pri" id="lvNext">Seguir el camino: ${esc(PLACE[k][i+1])}</button>`:''}<button id="lvAgain">${st?'Repetir para más estrellas':'Intentar de nuevo'}</button></div>`;
  view('vDone');if(st>=2)setTimeout(()=>confetti(60),300);if(st)setTimeout(()=>jingle('perfect'),250);
 }
 
@@ -430,7 +442,7 @@ function home(){
  const L=readLink();
  const RP=readRep();
  $('#sentBox').innerHTML=RP?homeRep(RP):L?`<div class="sent"><small>Te mandaron una versión${L.for?' para '+esc(L.for):''}</small><b>${esc(L.name||'Práctica')}</b><span>${L.n} ejercicios de dictado ${L.k==='r'?'rítmico':'melódico'} · ${L.ts}/4${L.k==='m'?' · clave de '+(L.c==='f'?'fa':'sol'):''}${DB.sets[L.id]?' · tu último resultado: '+DB.sets[L.id].avg+'%':''}</span><button class="pri" id="goSet">${DB.sets[L.id]?'Hacerla de nuevo':'Empezar'}</button></div>`:'';
- const nm=DB.name;$('#me').innerHTML=`<button class="avb" id="toAva" aria-label="Cambiar mi muñequito">${ava()}</button><div><h1>${nm?'Hola, '+esc(nm):'Dictado'}</h1><div class="pills"><span class="pill">${COIN}${fmtN(DB.pts)} puntos</span><span class="pill">${FIRE}${DB.sd===today()||DB.sn?(DB.sn||0):0} ${(DB.sn||0)===1?'día':'días'} de racha</span></div></div>`;
+ const nm=DB.name;$('#me').innerHTML=`<button class="avb" id="toAva" aria-label="Cambiar mi muñequito">${ava()}</button><div><h1>${nm?'Hola, '+esc(nm):'¡Bienvenido!'}</h1><div class="pills"><span class="pill">${COIN}${fmtN(DB.pts)} puntos</span><span class="pill">${FIRE}${DB.sd===today()||DB.sn?(DB.sn||0):0} ${(DB.sn||0)===1?'día':'días'} de racha</span></div></div>`;
  renderMap();
  const h=DB.hist,td=h.filter(x=>x.d===today()).length,avg=h.length?Math.round(h.slice(-30).reduce((a,b)=>a+b.p,0)/Math.min(30,h.length)):0;
  $('#stats').innerHTML=`<div><b>${h.length}</b><span>ejercicios hechos</span></div><div><b>${h.length?avg+'%':'–'}</b><span>promedio reciente</span></div><div><b>${td}</b><span>hoy</span></div>`;
@@ -443,8 +455,8 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.home!==undefined){stopPlay();home();return}
  if(d.map){MAP=d.map;DB.map=MAP;save();renderMap();return}
- if(d.lvl!==undefined){startLevel(MAP,+d.lvl);return}
- if(b.id==='lvNext'){const {k,i}=SET.lvl;startLevel(k,i+1);return}
+ if(d.lvl!==undefined){renderIntro(MAP,+d.lvl);return}
+ if(b.id==='lvNext'){const {k,i}=SET.lvl;renderIntro(k,i+1);return}
  if(b.id==='lvAgain'){const {k,i}=SET.lvl;startLevel(k,i);return}
  if(b.id==='toAva'){AV=null;renderAva();view('vAva');return}
  if(d.av){AV.name=$('#avName').value;AV[d.av]=d.num!==undefined?+d.v:d.v;renderAva();return}
@@ -457,7 +469,7 @@ document.addEventListener('click',e=>{
  if(b.id==='toBoard'||b.id==='backBoard'){renderBoard();view('vBoard');return}
  if(d.rm){if(confirm('¿Sacar a este alumno del tablero?')){delete DB.board[d.rm];save();renderBoard()}return}
  if(b.id==='saveRep'){const r=readRep();const k=(r.n||'sin nombre').trim().toLowerCase();if(!DB.board[k]||DB.board[k].t<=r.t)DB.board[k]=r;save();history.replaceState(null,'',location.pathname);toast(`Guardado: ${r.n||'Sin nombre'}`);renderBoard();view('vBoard');return}
- if(b.id==='sendProg'){if(!DB.name){toast('Primero poné tu nombre en tu muñequito');AV=null;renderAva();view('vAva');return}shareText(`Progreso de ${DB.name} en Dictado: ${repLink()}`);return}
+ if(b.id==='sendProg'){if(!DB.name){toast('Primero poné tu nombre en tu muñequito');AV=null;renderAva();view('vAva');return}shareText(`Progreso de ${DB.name} en Rhythm Legends: ${repLink()}`);return}
  if(b.id==='exBack'){stopPlay();home();return}
  if(b.id==='exPlay'){if(b.dataset.on){stopPlay();delete b.dataset.on;updSub();return}
   plays++;b.dataset.on=1;b.innerHTML=ICON.stop;playEx(EX,O,()=>{delete b.dataset.on;updSub()});updSub();b.innerHTML=ICON.stop;b.disabled=false;return}
@@ -478,7 +490,7 @@ document.addEventListener('click',e=>{
  if(d.pf){const i=PF.indexOf(d.pf);if(i<0)PF.push(d.pf);else PF.splice(i,1);b.setAttribute('aria-pressed',i<0);return}
  if(b.id==='pMake'){makeLink();return}
  if(b.id==='pCopy'){navigator.clipboard.writeText($('#pOut').dataset.url).then(()=>toast('Link copiado'),()=>toast('No se pudo copiar'));return}
- if(b.id==='pShare'){const u=$('#pOut').dataset.url;if(navigator.share)navigator.share({title:'Dictado',text:'Te armé esta práctica de dictado:',url:u}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>toast('Link copiado'));return}
+ if(b.id==='pShare'){const u=$('#pOut').dataset.url;if(navigator.share)navigator.share({title:'Rhythm Legends',text:'Te armé esta práctica de dictado:',url:u}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>toast('Link copiado'));return}
  if(b.id==='pTry'){location.hash=$('#pOut').dataset.url.split('#')[1];const L=readLink();start(L,L);return}
 });
 addEventListener('hashchange',()=>{if(!$('#vEx').hidden)return;home()});
