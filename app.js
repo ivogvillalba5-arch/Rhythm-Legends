@@ -176,7 +176,15 @@ function readLink(){const m=location.hash.match(/v=([\w-]+)/);if(!m)return null;
 /* ---------- estado ---------- */
 const DEF={r:{k:'r',ts:4,b:1,bpm:70,figs:['8','16'],rep:0},m:{k:'m',ts:4,b:2,bpm:72,figs:['8'],c:'g',lv:'step',rep:0}};
 let OPEN=false,O,EX,ANS,SET=null,IDX=0,SCORES=[],plays=0,checked=false;
-const view=id=>{document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==id);scrollTo(0,0)};
+const MUS={a:null,src:null,want:null,on:true,unlocked:false};
+function music(src){MUS.want=src;if(!MUS.on||!MUS.unlocked)src=null;if(src===MUS.src)return;
+ const old=MUS.a;if(old){const t0=old.volume;let k=0;const iv=setInterval(()=>{k++;old.volume=Math.max(0,t0*(1-k/10));if(k>=10){clearInterval(iv);old.pause()}},40)}
+ MUS.src=src;MUS.a=null;if(!src)return;
+ const a=new Audio('audio/'+src+'.mp3');a.loop=true;a.volume=0;MUS.a=a;a.play().then(()=>{let k=0;const iv=setInterval(()=>{k++;if(MUS.a!==a){clearInterval(iv);return}a.volume=Math.min(.45,k*.045);if(k>=10)clearInterval(iv)},60)}).catch(()=>{MUS.src=null})}
+function sfx(name,vol=.75){if(!MUS.on||!MUS.unlocked)return;const a=new Audio('audio/'+name+'.mp3');a.volume=vol;a.play().catch(()=>{})}
+const VMUS={vHome:'menu',vAva:'menu',vBoard:'menu',vProfe:'menu',vEx:null,vDone:null};
+const view=id=>{document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==id);scrollTo(0,0);
+ if(id in VMUS)music(VMUS[id]);const mb=document.getElementById('musBtn');if(mb)mb.hidden=id==='vEx'};
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 const ICON={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'};
 
@@ -303,19 +311,28 @@ const LEVELS={
  m:[{t:'Sol: notas vecinas',c:'g',lv:'step',figs:[],b:1},{t:'Sol: con corcheas',c:'g',lv:'step',figs:['8'],b:2},{t:'Sol: con saltos',c:'g',lv:'leap',figs:['8'],b:2},{t:'Fa: notas vecinas',c:'f',lv:'step',figs:[],b:1},{t:'Fa: con corcheas',c:'f',lv:'step',figs:['8'],b:2},{t:'Fa: con saltos',c:'f',lv:'leap',figs:['8','dot'],b:2}]
 };
 const PLACE={r:["Ciudad de Destrucción", "Pantano del Desaliento", "La Puerta Estrecha", "Casa del Intérprete", "La Cruz", "Colina Dificultad", "Palacio Hermoso", "Valle de Humillación", "Feria de Vanidad", "Castillo de la Duda"],m:["Río de Agua de Vida", "Montañas Deliciosas", "Tierra Encantada", "Tierra de Beulá", "El Río", "Ciudad Celestial"]};
+const SEALS=[["..................", "......KKKK........", ".....KHHHLKKKK....", "....KHHLLLLLBBK...", "...KHLDDDDDDBBBK..", "..KHLDDIIIIDLBBK..", ".KHHDDIIHEEILLBK..", ".KHLDIIIESSHILDK..", ".KHLDIIIESIISLDDK.", ".KLLDIIIESIIILDDK.", "..KLDIHEESIIILDDK.", "..KLDDEEESIILLDDK.", "..KBBLLSSSILLDDK..", "..KBBBLLLLLLDDK...", "...KBBBDDDDDDK....", "....KKKKDDDDK.....", "........KKKKD.....", "............K....."], ["..................", "......KKKK........", ".....KHHHLKKKK....", "....KHHLLLLLBBK...", "...KHLDDDDDDBBBK..", "..KHLDDIIIIDLBBK..", ".KHHDDIIHIIILLBK..", ".KHLDIIIESIIILDK..", ".KHLDIHEEEEIILDDK.", ".KLLDIISESSSILDDK.", "..KLDIIIESIIILDDK.", "..KLDDIIESIILLDDK.", "..KBBLLIISILLDDK..", "..KBBBLLLLLLDDK...", "...KBBBDDDDDDK....", "....KKKKDDDDK.....", "........KKKKD.....", "............K....."], ["..................", "......KKKK........", ".....KHHHLKKKK....", "....KHHLLLLLBBK...", "...KHLDDDDDDBBBK..", "..KHLDDIIIIDLBBK..", ".KHHDDIIHIIILLBK..", ".KHLDHIIESIHILDK..", ".KHLDEEIESHESLDDK.", ".KLLDEEEEEEESLDDK.", "..KLDEEEEEEESLDDK.", "..KLDDSSSSSSLLDDK.", "..KBBLLIIIILLDDK..", "..KBBBLLLLLLDDK...", "...KBBBDDDDDDK....", "....KKKKDDDDK.....", "........KKKKD.....", "............K....."]];
+const SPAL={K:'#3e0905',D:'#7a130d',B:'#b3261c',L:'#cf3729',H:'#f4a28c',I:'#94180f',E:'#e2574a',S:'#4f0b07'},SOFF={K:'#b39b6c',D:'#c5ae80',B:'#d3bf92',L:'#d3bf92',H:'#d3bf92',I:'#cbb488',E:'#d3bf92',S:'#bfa676'};
+const PX=(rows,pal,cls)=>{let r='';rows.forEach((row,y)=>{for(let x=0;x<row.length;x++){const c=row[x];if(c!=='.')r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${pal[c]}"/>`}});return `<svg class="${cls||''}" viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`};
+const SEAL=(n,on)=>PX(SEALS[n-1],on?SPAL:SOFF,'seal'+(on?'':' off'));
+const CARGA=PX(["...kk....","..kssk...",".kssssk..","kssrssskk","ksrrrsssk","kssrssssk","ksssssssk",".kssssskk","..kkkkk.."],{k:'#2b1a0a',s:'#8a5a2b',r:'#c9a26b'},'carga');
+const CRUZ=PX(["..kk..","..kk..","kkkkkk","kkkkkk","..kk..","..kk..","..kk..","..kk..","..kk.."],{k:'#2b1a0a'},'');
+const FLORON=`<div class="floron">${PX(["..........k..........","....g....kyk....g....","gggggg..kyyyk..gggggg","....g....kyk....g....","..........k.........."],{g:'#2b1a0a',k:'#2b1a0a',y:'#a8231a'},'')}</div>`;
+const ROMBO=PX(["...k...","..kyk..",".kyyyk.","kyyyyyk",".kyyyk.","..kyk..","...k..."],{k:'#2b1a0a',y:'#a8231a'},'rombo');
+const conCarga=()=>!DB.lv.r4;
+MUS.on=DB.musica!==false;
 const TEACH={"r": [["Cristiano lee el Libro, descubre la carga que lleva en la espalda y decide salir de su ciudad, aunque nadie lo acompañe.", "Todo camino empieza con una decisión. No necesitás saberlo todo: Dios te pide dar el primer paso.", "Venid a mí todos los que estáis trabajados y cargados, que yo os haré descansar.", "Mateo 11:28"], ["Por el peso de la carga, Cristiano se hunde en un pantano. Su compañero se vuelve atrás, pero llega Ayuda y lo saca.", "El desánimo le llega a todos. Si te hundís, pedí ayuda: Él te levanta y endereza tus pasos.", "E hízome sacar de un lago de miseria, del lodo cenagoso; y puso mis pies sobre peña, y enderezó mis pasos.", "Salmo 40:2"], ["Cristiano llega a una puerta angosta. Golpea, Buena Voluntad le abre y lo hace pasar de un tirón.", "El camino se abre a quien golpea la puerta. Volvé a pedir con fe.", "Pedid, y se os dará; buscad, y hallaréis; llamad, y se os abrirá.", "Mateo 7:7"], ["En la casa del Intérprete, Cristiano ve escenas que le enseñan lecciones para el viaje. Mira y escucha antes de seguir.", "Antes de hacer cualquier cosa, escuchá la voz de Dios.", "Oirá el sabio, y aumentará el saber; y el entendido adquirirá consejo.", "Proverbios 1:5"], ["Frente a la cruz, la carga se suelta de los hombros de Cristiano, rueda y desaparece. Sigue el camino liviano y con alegría.", "Soltá en la cruz toda carga que no venga de Cristo.", "Porque mi yugo es fácil, y ligera mi carga.", "Mateo 11:30"], ["Ante una colina empinada, otros toman atajos y se pierden. Cristiano elige subir por el camino difícil.", "En todo tiempo, el Señor te da la capacidad de seguir adelante. La dificultad es tu oportunidad de verlo claramente.", "Los que esperan a Jehová tendrán nuevas fuerzas; levantarán las alas como águilas, correrán, y no se cansarán.", "Isaías 40:31"], ["En el Palacio Hermoso, Cristiano descansa, comparte la mesa y recibe una armadura para lo que viene.", "Descansar también es parte del camino. En Él te preparás para lo que viene.", "Vestíos de toda la armadura de Dios, para que podáis estar firmes.", "Efesios 6:11"], ["En el valle, Cristiano enfrenta a Apolión. Cae, pero se levanta y lo vence con firmeza.", "Cuando algo cuesta, no huyas: enfrentalo paso a paso, firme en Él.", "Resistid al diablo, y de vosotros huirá.", "Santiago 4:7"], ["En la Feria de Vanidad todo está a la venta y todos gritan. Cristiano y Fiel no se dejan distraer.", "Hay mucho ruido alrededor, pero no te distraigas: poné la mirada y el oído en aquel que te llamó.", "El mundo se pasa, y su concupiscencia; mas el que hace la voluntad de Dios, permanece para siempre.", "1 Juan 2:17"], ["El Gigante Desesperación encierra a Cristiano y a Esperanza en el Castillo de la Duda. Hasta que recuerda que tiene en el pecho una llave llamada Promesa, que abre todas las puertas.", "Nunca estás tan encerrado como parece: Su promesa es tu llave. Usá todo lo que Él te dio para vencer.", "Mantengamos firme la profesión de nuestra fe sin fluctuar; que fiel es el que prometió.", "Hebreos 10:23"]], "m": [["Junto a un río de agua clara y prados verdes, los peregrinos beben, descansan y recuperan fuerzas.", "Tomate un tiempo para detenerte. En Él encontrás descanso y fuerzas nuevas para seguir el camino.", "Junto a aguas de reposo me pastoreará.", "Salmo 23:2"], ["En las Montañas Deliciosas, unos pastores les prestan un catalejo y desde allí ven a lo lejos la puerta de la ciudad.", "Mirar la meta da fuerzas para el camino. Como en una melodía, no importa cada nota suelta, sino el propósito eterno que Dios tiene para vos.", "Alzaré mis ojos a los montes, de donde vendrá mi socorro.", "Salmo 121:1"], ["En la Tierra Encantada el aire da sueño. Para no dormirse, los peregrinos conversan y se mantienen atentos.", "No te dejes adormecer por la comodidad. Mantenete despierto y atento a Su voz.", "No durmamos como los demás; antes velemos y seamos templados.", "1 Tesalonicenses 5:6"], ["En Beulá el aire es dulce, se escuchan cantos y se ve la ciudad cerca. Es tiempo de alegría.", "Hay tiempos de alegría en el camino: disfrutalos y alabá a Dios con una canción nueva.", "Cantad a Jehová canción nueva; cantad a Jehová, toda la tierra.", "Salmo 96:1"], ["Para llegar hay que cruzar un río profundo. Cristiano teme hundirse, pero Esperanza lo sostiene y le recuerda que el fondo es firme.", "Cuando el miedo te quiera hundir, recordá que Él va a tu lado en cada paso.", "Cuando pasares por las aguas, yo seré contigo; y por los ríos, no te anegarán.", "Isaías 43:2"], ["Del otro lado los reciben con trompetas y cantos, y entran por las puertas de la Ciudad Celestial.", "Cristiano llegó al fin de la carrera. A vos te queda mucho camino por delante: te esperan más aventuras.", "He peleado la buena batalla, he acabado la carrera, he guardado la fe.", "2 Timoteo 4:7"]]};
 function renderIntro(k,i){const [b,e,v,ref]=TEACH[k][i],l=LEVELS[k][i],st=DB.lv[k+i]||0,boss=i===LEVELS[k].length-1;
  $('#vIntro').innerHTML=`<div class="top"><button class="ghost" data-home>‹ Mapa</button><h2>Etapa ${i+1}</h2></div>
- <div class="intro${boss?' bossi':''}"><span class="mut">${k==='r'?'El camino del ritmo':'El camino de la melodía'}${boss?' · etapa final':''}</span><h1>${esc(PLACE[k][i])}</h1>${st?`<div class="stars">${[1,2,3].map(n=>STAR(st>=n)).join('')}</div>`:''}
- <div class="card"><small>En el libro</small><p>${esc(b)}</p></div>
- <blockquote><p>“${esc(v)}”</p><cite>${esc(ref)} (Reina-Valera 1909)</cite></blockquote>
- <div class="card"><small>La enseñanza</small><p>${esc(e)}</p></div>
- <div class="card prac"><small>Qué vas a practicar</small><b>${esc(l.t)}</b><span class="mut">5 ejercicios · necesitás 60 % para avanzar</span></div>
+ <div class="intro${boss?' bossi':''}"><span class="mut">${k==='r'?'El camino del ritmo':'El camino de la melodía'}${boss?' · etapa final':''}</span><h1>${esc(PLACE[k][i])}</h1><img class="grab" src="grabados/${k}${i+1}.png" alt="Grabado de ${esc(PLACE[k][i])}">${st?`<div class="stars">${[1,2,3].map(n=>SEAL(n,st>=n)).join('')}</div>`:''}
+ <div class="card"><small>En el libro</small><p><span class="capi">${esc(b[0])}</span>${esc(b.slice(1))}</p></div>
+ ${FLORON}<blockquote><p>“${esc(v)}”</p><cite>${esc(ref)} (Reina-Valera 1909)</cite></blockquote>
+ ${FLORON}<div class="card"><small>La enseñanza</small><p>${esc(e)}</p></div>
+ ${FLORON}<div class="card prac"><small>Qué vas a practicar</small><b>${esc(l.t)}</b><span class="mut">5 ejercicios · necesitás 60 % para avanzar</span></div>
  <button class="pri big" id="goStage">${st?'Volver a recorrer esta etapa':'Empezar la etapa'}</button></div>`;
- $('#goStage').onclick=()=>startLevel(k,i);view('vIntro');scrollTo(0,0)}
+ $('#goStage').onclick=()=>startLevel(k,i);view('vIntro');music(k+(i+1));scrollTo(0,0)}
 DB.lv=DB.lv||{};DB.pts=DB.pts||0;DB.ava=DB.ava||null;
 let MAP=DB.map||'r',COMBO=0,RUN=0;
-const STAR=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="${on?'#f2b705':'#dde2ee'}" stroke="${on?'#d99a00':'none'}" stroke-width="1"/></svg>`;
 const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const FIRE='<svg viewBox="0 0 24 24"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 .2 1.6.9 2.6 2 3 .5-3.5-.5-6 .5-9z" fill="#ff7a2f"/><path d="M12 13c.6 1.6 2 2.2 2 4a2 2 0 0 1-4 0c0-1.2.6-2 1.2-2.6.2.8.5 1.2.8 1.3z" fill="#ffd25c"/></svg>';
 const COIN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#f2b705"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#d99a00" stroke-width="1.6"/><path d="M12 8.5v7" stroke="#8a5f00" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -375,12 +392,16 @@ function renderAva(){
 }
 /* mapa */
 function renderMap(){
+ {const L=LEVELS[MAP];let i=L.findIndex((_,j)=>unlocked(MAP,j)&&!DB.lv[MAP+j]);const fin=i<0;if(fin)i=L.length-1;
+  const done=L.every((_,j)=>DB.lv[MAP+j]);const g=$('#goOn');
+  g.innerHTML=done?`<small>Camino completo</small><b>Ver tu rollo</b><span>${MAP==='r'?'El camino del ritmo':'El camino de la melodía'}</span>`:`<small>${fin?'Camino completo':'Tu próxima etapa'}</small><b>${esc(PLACE[MAP][i])}</b><span>${fin?'Repetila para sumar sellos':'Etapa '+(i+1)+' · '+esc(L[i].t)}</span>`;
+  if(done){delete g.dataset.lvl;g.dataset.rollo=MAP}else{delete g.dataset.rollo;g.dataset.lvl=i}}
  $('#mapIntro').textContent=MAP==='r'?'El camino del ritmo: de la Ciudad de Destrucción hasta vencer al Gigante Desesperación en el Castillo de la Duda.':'El camino de la melodía: cruzá el río y llegá a la Ciudad Celestial.';
  document.querySelectorAll('[data-map]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.map===MAP));
  const L=LEVELS[MAP],X=[3,26,44,20];
  const firstOpen=L.findIndex((_,i)=>unlocked(MAP,i)&&!DB.lv[lvKey(MAP,i)]);
  $('#map').innerHTML=L.map((l,i)=>{const st=DB.lv[lvKey(MAP,i)]||0,un=unlocked(MAP,i),cl=st?'done':i===firstOpen?'open':'';
-  return `<div class="lvl" style="margin-left:${X[i%4]}%"><button class="node ${cl}${i===L.length-1?' boss':''}" data-lvl="${i}" ${un?'':'disabled'} aria-label="Nivel ${i+1}: ${esc(l.t)}${un?'':', bloqueado'}">${un?i+1:LOCK}</button><div class="tx"><b>${esc(PLACE[MAP][i])}</b><span>${esc(l.t)}</span>${un?`<div class="stars">${[1,2,3].map(n=>STAR(st>=n)).join('')}</div>`:''}</div></div>`}).join('');
+  return `<div class="lvl" style="margin-left:${X[i%4]}%"><button class="node ${cl}${i===L.length-1?' boss':''}" data-lvl="${i}" ${un?'':'disabled'} aria-label="Nivel ${i+1}: ${esc(l.t)}${un?'':', bloqueado'}">${un?i+1:LOCK}</button><div class="tx"><b>${esc(PLACE[MAP][i])}</b><span>${esc(l.t)}</span>${un?`<div class="stars">${[1,2,3].map(n=>SEAL(n,st>=n)).join('')}</div>`:''}</div></div>`}).join('');
  requestAnimationFrame(()=>{const m=$('#map'),r=m.getBoundingClientRect(),pts=[...m.querySelectorAll('.node')].map(n=>{const q=n.getBoundingClientRect();return [q.left-r.left+q.width/2,q.top-r.top+q.height/2]});
   const d=pts.map((p,i)=>i?`C ${pts[i-1][0]} ${(pts[i-1][1]+p[1])/2}, ${p[0]} ${(pts[i-1][1]+p[1])/2}, ${p[0]} ${p[1]}`:`M ${p[0]} ${p[1]}`).join(' ');
   m.insertAdjacentHTML('afterbegin',`<svg class="path" aria-hidden="true"><path d="${d}" fill="none" stroke="#c9d1e6" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/></svg>`)});
@@ -405,14 +426,14 @@ function award(pct){
 function showPts(){$('#exPts').innerHTML=`${COIN.replace('<svg','<svg width="20" height="20"')}${fmtN(DB.pts)}${COMBO>=2?`<span class="combo">x${COMBO>=3?3:2}</span>`:''}`}
 function finishLevel(){
  const avg=Math.round(SCORES.reduce((a,b)=>a+(b||0),0)/SET.n),st=starsFor(avg),{k,i}=SET.lvl,key=lvKey(k,i),prev=DB.lv[key]||0;
- if(st>prev)DB.lv[key]=st;save();
+ const cayo=k==='r'&&i===4&&st&&!prev,rollo=st&&i===LEVELS[k].length-1;if(st>prev)DB.lv[key]=st;save();
  const next=LEVELS[k][i+1];
  $('#vDone').innerHTML=`<div class="top"><button class="ghost" data-home>‹ Mapa</button><h2>${esc(SET.name)}</h2></div>
-  <div class="done card"><div class="bigstars">${[1,2,3].map(n=>`<span class="${st>=n?'on':''}" style="animation-delay:${n*.25}s">${STAR(st>=n)}</span>`).join('')}</div>
-  <b>${avg}%</b><span style="font-size:20px;font-weight:800">${st?(i===LEVELS[k].length-1?(k==='r'?'¡Venciste al Gigante Desesperación!':'¡Entraste a la Ciudad Celestial!'):st===3?'¡Perfecto, tres estrellas!':`¡Llegaste a ${PLACE[SET.lvl.k][SET.lvl.i]}!`):'Casi: necesitás 60 % para pasar'}</span>
+  <div class="done card">${cayo?`<div class="cae"><div class="cruz">${CRUZ}</div><div class="yo">${ava()}</div><div class="fardo">${CARGA}</div></div><b class="cayo">¡La carga cayó!</b>`:''}<div class="bigstars">${[1,2,3].map(n=>`<span class="${st>=n?'on':''}" style="animation-delay:${n*.25}s">${SEAL(n,st>=n)}</span>`).join('')}</div>
+  <b>${avg}%</b><span style="font-size:20px;font-weight:800">${st?(i===LEVELS[k].length-1?(k==='r'?'¡Venciste al Gigante Desesperación!':'¡Entraste a la Ciudad Celestial!'):st===3?'¡Perfecto, tres sellos!':`¡Llegaste a ${PLACE[SET.lvl.k][SET.lvl.i]}!`):'Casi: necesitás 60 % para pasar'}</span>
   <span class="mut">${esc(LEVELS[k][i].t)} · ganaste ${fmtN(RUN)} puntos${st>prev&&prev?' · mejoraste tu marca':''}</span>
-  ${st?`<blockquote class="small"><p>“${esc(TEACH[k][i][2])}”</p><cite>${esc(TEACH[k][i][3])}</cite></blockquote>`:''}${st&&next?`<button class="pri" id="lvNext">Seguir el camino: ${esc(PLACE[k][i+1])}</button>`:''}<button id="lvAgain">${st?'Repetir para más estrellas':'Intentar de nuevo'}</button></div>`;
- view('vDone');if(st>=2)setTimeout(()=>confetti(60),300);if(st)setTimeout(()=>jingle('perfect'),250);
+  ${st?`<blockquote class="small"><p>“${esc(TEACH[k][i][2])}”</p><cite>${esc(TEACH[k][i][3])}</cite></blockquote>`:''}${rollo?`<button class="pri" data-rollo="${k}">Recibir el rollo del peregrino</button>`:''}${st&&next?`<button class="pri" id="lvNext">Seguir el camino: ${esc(PLACE[k][i+1])}</button>`:''}<button id="lvAgain">${st?'Repetir para más sellos':'Intentar de nuevo'}</button></div>`;
+ view('vDone');if(st>=2)setTimeout(()=>confetti(60),300);if(st)setTimeout(()=>sfx('festejo'),200);
 }
 
 
@@ -427,7 +448,7 @@ function progOf(lv,k){const L=LEVELS[k];let st=0,last=-1;L.forEach((_,i)=>{const
 function ago(t){const d=Math.floor((Date.now()-t)/864e5);return d<=0?'hoy':d===1?'ayer':`hace ${d} días`}
 function repCard(r,full){const R=progOf(r.lv,'r'),M=progOf(r.lv,'m');
  return `<div class="kid card"><div class="kh">${ava(r.av)}<div><b>${esc(r.n||'Sin nombre')}</b><span class="mut">Actualizado ${ago(r.t)}</span></div></div>
- <div class="kst"><div><span>Rítmico</span><b>${R.done?'Completo':'Nivel '+R.at}</b><em>${STAR(1)}${R.st}/${R.max}</em></div><div><span>Melódico</span><b>${M.done?'Completo':'Nivel '+M.at}</b><em>${STAR(1)}${M.st}/${M.max}</em></div><div><span>Racha</span><b>${r.sn} ${r.sn===1?'día':'días'}</b><em>${fmtN(r.pts)} pts</em></div><div><span>Ejercicios</span><b>${r.h}</b><em>prom. ${r.h?r.ha+'%':'–'}</em></div></div>
+ <div class="kst"><div><span>Rítmico</span><b>${R.done?'Completo':'Nivel '+R.at}</b><em>${SEAL(3,true)}${R.st}/${R.max}</em></div><div><span>Melódico</span><b>${M.done?'Completo':'Nivel '+M.at}</b><em>${SEAL(3,true)}${M.st}/${M.max}</em></div><div><span>Racha</span><b>${r.sn} ${r.sn===1?'día':'días'}</b><em>${fmtN(r.pts)} pts</em></div><div><span>Ejercicios</span><b>${r.h}</b><em>prom. ${r.h?r.ha+'%':'–'}</em></div></div>
  ${r.sets&&r.sets.length?`<details ${full?'open':''}><summary>Versiones que hizo (${r.sets.length})</summary>${r.sets.slice().reverse().map(([n,a,d])=>`<div class="vrow"><span>${esc(n||'Versión')}</span><b style="color:${a>=80?'var(--ok)':a>=60?'var(--warn)':'var(--bad)'}">${a}%</b></div>`).join('')}</details>`:''}
  </div>`}
 function renderBoard(){const L=Object.entries(DB.board).sort((a,b)=>b[1].t-a[1].t);
@@ -437,12 +458,44 @@ function renderBoard(){const L=Object.entries(DB.board).sort((a,b)=>b[1].t-a[1].
  const last=$('#vBoard').querySelectorAll('.kid');last.forEach((c,i)=>{if(!c.querySelector('.rm'))c.insertAdjacentHTML('beforeend',`<button class="ghost rm" data-rm="${esc(L[i][0])}">Sacar del tablero</button>`)})}
 function homeRep(r){return `<div class="sent"><small>Te mandaron el progreso de un alumno</small>${repCard(r,true)}<button class="pri" id="saveRep">Guardar en mi tablero</button></div>`}
 
+
+/* ===================== EL ROLLO ===================== */
+const INSCR='Este rollo es solo una señal del camino. El verdadero rollo, el de la vida eterna, te espera mucho más adelante.';
+const VERS=['“Sé fiel hasta la muerte, y yo te daré la corona de la vida.”','Apocalipsis 2:10'];
+function rolloData(k){const L=LEVELS[k];return {k,name:DB.name||'Peregrino',sel:L.reduce((a,_,j)=>a+(DB.lv[k+j]||0),0),max:L.length*3,camino:k==='r'?'el camino del ritmo, desde la Ciudad de Destrucción hasta vencer al Gigante Desesperación':'el camino de la melodía, desde el Río de Agua de Vida hasta la Ciudad Celestial',fecha:new Date().toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'})}}
+function renderRollo(k,festejo){const r=rolloData(k);
+ $('#vRollo').innerHTML=`<div class="top"><button class="ghost" data-home>‹ Mapa</button><h2>Camino completo</h2></div>
+ <div class="rl"><h1>¡Completaste ${k==='r'?'el camino del ritmo':'el camino de la melodía'}!</h1>
+ <div class="esc">${ava()}<img src="grabados/rollo.png" alt=""></div><b class="rec">Recibiste el rollo del peregrino</b>
+ <div class="pergam"><span class="t">Rollo del peregrino</span><p><b>${esc(r.name)}</b> recorrió ${r.camino}.</p>
+ <div class="sel">${SEAL(3,true)} ${r.sel} de ${r.max} sellos</div>
+ <p class="ins">${INSCR}</p><span class="v">${VERS[0]} ${VERS[1]}</span><span class="f">${r.fecha}</span></div>
+ <button class="pri" id="rlSave">Guardar el rollo</button><button id="rlSend">Mandárselo al profe</button></div>`;
+ $('#vRollo').dataset.k=k;view('vRollo');music(null);if(festejo){sfx('rollo');setTimeout(()=>confetti(70),400)}}
+function svgImg(svg){return new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'))})}
+function wrap(c,txt,x,y,w,lh){const ws=txt.split(' ');let line='';for(const wd of ws){const t=line?line+' '+wd:wd;if(c.measureText(t).width>w&&line){c.fillText(line,x,y);y+=lh;line=wd}else line=t}if(line)c.fillText(line,x,y);return y+lh}
+async function rolloPNG(k){const r=rolloData(k),W=1080,H=1500,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+ try{await document.fonts.ready}catch(e){}
+ const bg=await new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src='pergamino.jpg'});
+ if(bg)c.drawImage(bg,0,0,W,W*bg.height/bg.width);else{c.fillStyle='#ead6a4';c.fillRect(0,0,W,H)}
+ c.fillStyle='#f6e7bfee';c.fillRect(90,200,W-180,H-330);c.lineWidth=8;c.strokeStyle='#2b1a0a';c.strokeRect(90,200,W-180,H-330);
+ c.fillStyle='#ecd9a6';c.fillRect(60,170,W-120,46);c.fillRect(60,H-160,W-120,46);c.strokeRect(60,170,W-120,46);c.strokeRect(60,H-160,W-120,46);
+ c.textAlign='center';c.fillStyle='#a8231a';c.font='34px "Press Start 2P",monospace';c.fillText('Rhythm Legends',W/2,110);
+ c.fillStyle='#2b1a0a';c.font='30px "Press Start 2P",monospace';c.fillText('Rollo del peregrino',W/2,300);
+ const av=await svgImg(ava());if(av)c.drawImage(av,W/2-110,340,220,220);
+ c.font='600 40px Figtree,sans-serif';let y=wrap(c,r.name+' recorrió '+r.camino+'.',W/2,640,W-300,54);
+ const se=await svgImg(SEAL(3,true));if(se)c.drawImage(se,W/2-210,y-10,64,64);c.font='800 40px Figtree,sans-serif';c.textAlign='left';c.fillText(r.sel+' de '+r.max+' sellos',W/2-130,y+38);c.textAlign='center';
+ c.font='italic 600 46px "Cormorant Garamond",serif';y=wrap(c,INSCR,W/2,y+140,W-280,60);
+ c.fillStyle='#a8231a';c.font='700 32px Figtree,sans-serif';y=wrap(c,VERS[0]+' '+VERS[1],W/2,y+30,W-300,44);
+ c.fillStyle='#6b5236';c.font='500 30px Figtree,sans-serif';c.fillText(r.fecha,W/2,H-200);
+ return new Promise(res=>cv.toBlob(res,'image/png'))}
+
 /* ---------- inicio ---------- */
 function home(){
  const L=readLink();
  const RP=readRep();
  $('#sentBox').innerHTML=RP?homeRep(RP):L?`<div class="sent"><small>Te mandaron una versión${L.for?' para '+esc(L.for):''}</small><b>${esc(L.name||'Práctica')}</b><span>${L.n} ejercicios de dictado ${L.k==='r'?'rítmico':'melódico'} · ${L.ts}/4${L.k==='m'?' · clave de '+(L.c==='f'?'fa':'sol'):''}${DB.sets[L.id]?' · tu último resultado: '+DB.sets[L.id].avg+'%':''}</span><button class="pri" id="goSet">${DB.sets[L.id]?'Hacerla de nuevo':'Empezar'}</button></div>`:'';
- const nm=DB.name;$('#me').innerHTML=`<button class="avb" id="toAva" aria-label="Cambiar mi muñequito">${ava()}</button><div><h1>${nm?'Hola, '+esc(nm):'¡Bienvenido!'}</h1><div class="pills"><span class="pill">${COIN}${fmtN(DB.pts)} puntos</span><span class="pill">${FIRE}${DB.sd===today()||DB.sn?(DB.sn||0):0} ${(DB.sn||0)===1?'día':'días'} de racha</span></div></div>`;
+ const nm=DB.name;$('#me').innerHTML=`<button class="avb" id="toAva" aria-label="Cambiar mi muñequito">${ava()}${conCarga()?CARGA:''}</button><div><h1>${nm?'Hola, '+esc(nm):'¡Bienvenido!'}</h1><div class="pills"><span class="pill">${COIN}${fmtN(DB.pts)} puntos</span><span class="pill">${FIRE}${DB.sd===today()||DB.sn?(DB.sn||0):0} ${(DB.sn||0)===1?'día':'días'} de racha</span></div></div>`;
  renderMap();
  const h=DB.hist,td=h.filter(x=>x.d===today()).length,avg=h.length?Math.round(h.slice(-30).reduce((a,b)=>a+b.p,0)/Math.min(30,h.length)):0;
  $('#stats').innerHTML=`<div><b>${h.length}</b><span>ejercicios hechos</span></div><div><b>${h.length?avg+'%':'–'}</b><span>promedio reciente</span></div><div><b>${td}</b><span>hoy</span></div>`;
@@ -454,6 +507,10 @@ function start(o,set){O={...o,figs:[...o.figs]};SET=set||null;IDX=0;SCORES=[];CO
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.home!==undefined){stopPlay();home();return}
+ if(d.rollo){renderRollo(d.rollo,b.closest('#vDone')!==null);return}
+ if(b.id==='rlSave'){rolloPNG($('#vRollo').dataset.k).then(async bl=>{const f=new File([bl],'rollo-del-peregrino.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Rollo del peregrino'})}catch(e){}}else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=f.name;a.click()}});return}
+ if(b.id==='rlSend'){const k=$('#vRollo').dataset.k;shareText(`${DB.name||'Un alumno'} completó ${k==='r'?'el camino del ritmo':'el camino de la melodía'} en Rhythm Legends: ${repLink()}`);return}
+ if(b.id==='musBtn'){MUS.on=!MUS.on;DB.musica=MUS.on;save();b.setAttribute('aria-pressed',MUS.on);b.setAttribute('aria-label',MUS.on?'Apagar la música':'Prender la música');if(MUS.on){MUS.unlocked=true;const w=MUS.want;MUS.src='__';music(w)}else{const w=MUS.want;music(null);MUS.want=w}return}
  if(d.map){MAP=d.map;DB.map=MAP;save();renderMap();return}
  if(d.lvl!==undefined){renderIntro(MAP,+d.lvl);return}
  if(b.id==='lvNext'){const {k,i}=SET.lvl;renderIntro(k,i+1);return}
@@ -502,5 +559,7 @@ $('#artM').innerHTML=[0,1,2,3,4].map(i=>`<line x1="0" x2="300" y1="${12+i*11}" y
 
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 if(/[?&]test\b/.test(location.search))window.__T={perfect(){ANS=JSON.parse(JSON.stringify(EX.beats));check()}};
+document.addEventListener('pointerdown',()=>{if(MUS.unlocked)return;MUS.unlocked=true;const w=MUS.want;MUS.src='__';music(w)},{capture:true});
+const mb=$('#musBtn');if(mb){mb.setAttribute('aria-pressed',MUS.on);mb.setAttribute('aria-label',MUS.on?'Apagar la música':'Prender la música')}
 home();
 })();
