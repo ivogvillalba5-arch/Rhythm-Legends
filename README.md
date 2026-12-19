@@ -1,6 +1,6 @@
-# Dictado
+# Rhythm Legends
 
-Dictado rítmico y melódico para el celular, pensado para usar en clase.
+Rhythm Legends, el camino del peregrino: dictado rítmico y melódico para el celular, pensado para usar en clase.
 
 - **Rítmico:** escuchás el patrón y lo marcás en una cuadrilla de semicorcheas (golpe, silencio o sigue sonando). Incluye corcheas, semicorcheas, silencios, puntillos, ligaduras, tresillos, síncopas y contratiempos, en 2/4, 3/4 y 4/4. Mientras marcás se escribe la partitura.
 - **Melódico:** en clave de sol o de fa, Do mayor, con grados conjuntos o con saltos. Elegís las notas en un teclado en pantalla.
