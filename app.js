@@ -398,10 +398,10 @@ function renderMap(){
   if(done){delete g.dataset.lvl;g.dataset.rollo=MAP}else{delete g.dataset.rollo;g.dataset.lvl=i}}
  $('#mapIntro').textContent=MAP==='r'?'El camino del ritmo: de la Ciudad de Destrucción hasta vencer al Gigante Desesperación en el Castillo de la Duda.':'El camino de la melodía: cruzá el río y llegá a la Ciudad Celestial.';
  document.querySelectorAll('[data-map]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.map===MAP));
- const L=LEVELS[MAP],X=[3,26,44,20];
+ const L=LEVELS[MAP],X=[.03,.45,.85,.35];
  const firstOpen=L.findIndex((_,i)=>unlocked(MAP,i)&&!DB.lv[lvKey(MAP,i)]);
  $('#map').innerHTML=L.map((l,i)=>{const st=DB.lv[lvKey(MAP,i)]||0,un=unlocked(MAP,i),cl=st?'done':i===firstOpen?'open':'';
-  return `<div class="lvl" style="margin-left:${X[i%4]}%"><button class="node ${cl}${i===L.length-1?' boss':''}" data-lvl="${i}" ${un?'':'disabled'} aria-label="Nivel ${i+1}: ${esc(l.t)}${un?'':', bloqueado'}">${un?i+1:LOCK}</button><div class="tx"><b>${esc(PLACE[MAP][i])}</b><span>${esc(l.t)}</span>${un?`<div class="stars">${[1,2,3].map(n=>SEAL(n,st>=n)).join('')}</div>`:''}</div></div>`}).join('');
+  return `<div class="lvl" style="margin-left:calc(${X[i%4]} * (100% - 244px))"><button class="node ${cl}${i===L.length-1?' boss':''}" data-lvl="${i}" ${un?'':'disabled'} aria-label="Nivel ${i+1}: ${esc(l.t)}${un?'':', bloqueado'}">${un?i+1:LOCK}</button><div class="tx"><b>${esc(PLACE[MAP][i])}</b><span>${esc(l.t)}</span>${un?`<div class="stars">${[1,2,3].map(n=>SEAL(n,st>=n)).join('')}</div>`:''}</div></div>`}).join('');
  requestAnimationFrame(()=>{const m=$('#map'),r=m.getBoundingClientRect(),pts=[...m.querySelectorAll('.node')].map(n=>{const q=n.getBoundingClientRect();return [q.left-r.left+q.width/2,q.top-r.top+q.height/2]});
   const d=pts.map((p,i)=>i?`C ${pts[i-1][0]} ${(pts[i-1][1]+p[1])/2}, ${p[0]} ${(pts[i-1][1]+p[1])/2}, ${p[0]} ${p[1]}`:`M ${p[0]} ${p[1]}`).join(' ');
   m.insertAdjacentHTML('afterbegin',`<svg class="path" aria-hidden="true"><path d="${d}" fill="none" stroke="#c9d1e6" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/></svg>`)});
@@ -558,7 +558,7 @@ $('#artR').innerHTML=[1,0,1,1, 1,0,0,1, 2,0,1,0, 1,1,1,1].map((v,i)=>{const x=i*
 $('#artM').innerHTML=[0,1,2,3,4].map(i=>`<line x1="0" x2="300" y1="${12+i*11}" y2="${12+i*11}" stroke="#c3cad9" stroke-width="1.5"/>`).join('')+[56,45,39,45,34,28,39,56].map((y,i)=>`<ellipse cx="${30+i*34}" cy="${y}" rx="7.5" ry="5.6" transform="rotate(-20 ${30+i*34} ${y})" fill="#16213e"/><line x1="${37+i*34}" x2="${37+i*34}" y1="${y-2}" y2="${y-30}" stroke="#16213e" stroke-width="2"/>`).join('');
 
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-if(/[?&]test\b/.test(location.search))window.__T={perfect(){ANS=JSON.parse(JSON.stringify(EX.beats));check()}};
+if(/[?&]test\b/.test(location.search))window.__T={perfect(){ANS=O.k==='r'?JSON.parse(JSON.stringify(EX.beats)):EX.ev.map(e=>e.r?null:e.k);check()},partial(){if(O.k!=='r')ANS=EX.ev.map((e,i)=>e.r?null:(i<2?e.k:undefined));check()}};
 document.addEventListener('pointerdown',()=>{if(MUS.unlocked)return;MUS.unlocked=true;const w=MUS.want;MUS.src='__';music(w)},{capture:true});
 const mb=$('#musBtn');if(mb){mb.setAttribute('aria-pressed',MUS.on);mb.setAttribute('aria-label',MUS.on?'Apagar la música':'Prender la música')}
 home();
