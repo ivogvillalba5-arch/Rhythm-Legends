@@ -403,10 +403,33 @@ function finishLevel(){
  view('vDone');if(st>=2)setTimeout(()=>confetti(60),300);if(st)setTimeout(()=>jingle('perfect'),250);
 }
 
+
+/* ===================== TABLERO DEL PROFE ===================== */
+DB.board=DB.board||{};
+function streakNow(){if(!DB.sd)return 0;const y=new Date();y.setDate(y.getDate()-1);const yd=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();return DB.sd===today()||DB.sd===yd?(DB.sn||0):0}
+function report(){const h=DB.hist,r=h.slice(-30);
+ return {n:DB.name||'',av:DB.ava||null,pts:DB.pts||0,sn:streakNow(),lv:DB.lv||{},sets:Object.values(DB.sets).slice(-12).map(x=>[x.name,x.avg,x.d]),h:h.length,ha:r.length?Math.round(r.reduce((a,b)=>a+b.p,0)/r.length):0,t:Date.now()}}
+const repLink=()=>location.href.split('#')[0]+'#p='+enc(report());
+function readRep(){const m=location.hash.match(/p=([\w-]+)/);if(!m)return null;const r=dec(m[1]);return r&&r.t?r:null}
+function progOf(lv,k){const L=LEVELS[k];let st=0,last=-1;L.forEach((_,i)=>{const v=lv[k+i]||0;st+=v;if(v)last=i});return {st,max:L.length*3,at:Math.min(last+2,L.length),done:last+1===L.length}}
+function ago(t){const d=Math.floor((Date.now()-t)/864e5);return d<=0?'hoy':d===1?'ayer':`hace ${d} días`}
+function repCard(r,full){const R=progOf(r.lv,'r'),M=progOf(r.lv,'m');
+ return `<div class="kid card"><div class="kh">${ava(r.av)}<div><b>${esc(r.n||'Sin nombre')}</b><span class="mut">Actualizado ${ago(r.t)}</span></div></div>
+ <div class="kst"><div><span>Rítmico</span><b>${R.done?'Completo':'Nivel '+R.at}</b><em>${STAR(1)}${R.st}/${R.max}</em></div><div><span>Melódico</span><b>${M.done?'Completo':'Nivel '+M.at}</b><em>${STAR(1)}${M.st}/${M.max}</em></div><div><span>Racha</span><b>${r.sn} ${r.sn===1?'día':'días'}</b><em>${fmtN(r.pts)} pts</em></div><div><span>Ejercicios</span><b>${r.h}</b><em>prom. ${r.h?r.ha+'%':'–'}</em></div></div>
+ ${r.sets&&r.sets.length?`<details ${full?'open':''}><summary>Versiones que hizo (${r.sets.length})</summary>${r.sets.slice().reverse().map(([n,a,d])=>`<div class="vrow"><span>${esc(n||'Versión')}</span><b style="color:${a>=80?'var(--ok)':a>=60?'var(--warn)':'var(--bad)'}">${a}%</b></div>`).join('')}</details>`:''}
+ </div>`}
+function renderBoard(){const L=Object.entries(DB.board).sort((a,b)=>b[1].t-a[1].t);
+ $('#vBoard').innerHTML=`<div class="top"><button class="ghost" data-home>‹ Volver</button><h2>Tablero del profe</h2></div>
+ <div class="row" style="margin-bottom:14px"><button class="pri" id="toMake">Armar una versión</button></div>
+ ${L.length?L.map(([k,r])=>repCard(r)).join(''):`<div class="card empty"><b>Todavía no hay alumnos</b><span class="mut">Pediles que toquen “Mandar mi progreso al profe” en el inicio y te pasen el link. Al abrirlo, lo guardás acá.</span></div>`}`;
+ const last=$('#vBoard').querySelectorAll('.kid');last.forEach((c,i)=>{if(!c.querySelector('.rm'))c.insertAdjacentHTML('beforeend',`<button class="ghost rm" data-rm="${esc(L[i][0])}">Sacar del tablero</button>`)})}
+function homeRep(r){return `<div class="sent"><small>Te mandaron el progreso de un alumno</small>${repCard(r,true)}<button class="pri" id="saveRep">Guardar en mi tablero</button></div>`}
+
 /* ---------- inicio ---------- */
 function home(){
  const L=readLink();
- $('#sentBox').innerHTML=L?`<div class="sent"><small>Te mandaron una versión${L.for?' para '+esc(L.for):''}</small><b>${esc(L.name||'Práctica')}</b><span>${L.n} ejercicios de dictado ${L.k==='r'?'rítmico':'melódico'} · ${L.ts}/4${L.k==='m'?' · clave de '+(L.c==='f'?'fa':'sol'):''}${DB.sets[L.id]?' · tu último resultado: '+DB.sets[L.id].avg+'%':''}</span><button class="pri" id="goSet">${DB.sets[L.id]?'Hacerla de nuevo':'Empezar'}</button></div>`:'';
+ const RP=readRep();
+ $('#sentBox').innerHTML=RP?homeRep(RP):L?`<div class="sent"><small>Te mandaron una versión${L.for?' para '+esc(L.for):''}</small><b>${esc(L.name||'Práctica')}</b><span>${L.n} ejercicios de dictado ${L.k==='r'?'rítmico':'melódico'} · ${L.ts}/4${L.k==='m'?' · clave de '+(L.c==='f'?'fa':'sol'):''}${DB.sets[L.id]?' · tu último resultado: '+DB.sets[L.id].avg+'%':''}</span><button class="pri" id="goSet">${DB.sets[L.id]?'Hacerla de nuevo':'Empezar'}</button></div>`:'';
  const nm=DB.name;$('#me').innerHTML=`<button class="avb" id="toAva" aria-label="Cambiar mi muñequito">${ava()}</button><div><h1>${nm?'Hola, '+esc(nm):'Dictado'}</h1><div class="pills"><span class="pill">${COIN}${fmtN(DB.pts)} puntos</span><span class="pill">${FIRE}${DB.sd===today()||DB.sn?(DB.sn||0):0} ${(DB.sn||0)===1?'día':'días'} de racha</span></div></div>`;
  renderMap();
  const h=DB.hist,td=h.filter(x=>x.d===today()).length,avg=h.length?Math.round(h.slice(-30).reduce((a,b)=>a+b.p,0)/Math.min(30,h.length)):0;
@@ -430,7 +453,11 @@ document.addEventListener('click',e=>{
  if(b.id==='avSave'){const {name,...av}=AV;DB.ava=av;DB.name=$('#avName').value.trim();save();home();return}
  if(d.start){const o={...DEF[d.start],...(DB.opt[d.start]||{})};start(o);return}
  if(b.id==='goSet'){const L=readLink();start(L,L);return}
- if(b.id==='toProfe'){renderProfe();view('vProfe');return}
+ if(b.id==='toProfe'||b.id==='toMake'){renderProfe();view('vProfe');return}
+ if(b.id==='toBoard'||b.id==='backBoard'){renderBoard();view('vBoard');return}
+ if(d.rm){if(confirm('¿Sacar a este alumno del tablero?')){delete DB.board[d.rm];save();renderBoard()}return}
+ if(b.id==='saveRep'){const r=readRep();const k=(r.n||'sin nombre').trim().toLowerCase();if(!DB.board[k]||DB.board[k].t<=r.t)DB.board[k]=r;save();history.replaceState(null,'',location.pathname);toast(`Guardado: ${r.n||'Sin nombre'}`);renderBoard();view('vBoard');return}
+ if(b.id==='sendProg'){if(!DB.name){toast('Primero poné tu nombre en tu muñequito');AV=null;renderAva();view('vAva');return}shareText(`Progreso de ${DB.name} en Dictado: ${repLink()}`);return}
  if(b.id==='exBack'){stopPlay();home();return}
  if(b.id==='exPlay'){if(b.dataset.on){stopPlay();delete b.dataset.on;updSub();return}
   plays++;b.dataset.on=1;b.innerHTML=ICON.stop;playEx(EX,O,()=>{delete b.dataset.on;updSub()});updSub();b.innerHTML=ICON.stop;b.disabled=false;return}
@@ -445,7 +472,7 @@ document.addEventListener('click',e=>{
  if(b.id==='aClear'){if(O.k==='r')ANS=EX.beats.map(()=>({sub:4,s:[0,0,0,0]}));else ANS=EX.ev.map((e,i)=>e.r?null:(i===0?e.k:undefined));renderEx();return}
  if(b.id==='aSkip'){if(SET){SCORES[IDX]=0;if(IDX+1>=SET.n){finishSet();return}IDX++}newEx();return}
  if(b.id==='aNext'){if(SET){if(IDX+1>=SET.n){finishSet();return}IDX++}newEx();return}
- if(b.id==='dSend'){DB.name=$('#dName').value.trim();save();const avg=DB.sets[SET.id].avg;shareText(`${DB.name||'Alumno'} terminó “${SET.name}”: ${avg}% (${SET.n} ejercicios de dictado ${SET.k==='r'?'rítmico':'melódico'}). Detalle: ${SCORES.map((s,i)=>(i+1)+') '+(s||0)+'%').join(' · ')}`);return}
+ if(b.id==='dSend'){DB.name=$('#dName').value.trim();save();const avg=DB.sets[SET.id].avg;shareText(`${DB.name||'Alumno'} terminó “${SET.name}”: ${avg}% (${SET.n} ejercicios de dictado ${SET.k==='r'?'rítmico':'melódico'}). Detalle: ${SCORES.map((s,i)=>(i+1)+') '+(s||0)+'%').join(' · ')}\nMi progreso: ${repLink()}`);return}
  if(b.id==='dAgain'){start(SET,SET);return}
  if(d.pt){PT=d.pt;renderProfe();return}
  if(d.pf){const i=PF.indexOf(d.pf);if(i<0)PF.push(d.pf);else PF.splice(i,1);b.setAttribute('aria-pressed',i<0);return}

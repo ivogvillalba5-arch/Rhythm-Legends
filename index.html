@@ -77,6 +77,18 @@ h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.015em}
 .avtabs::-webkit-scrollbar{display:none}
 .avtabs button{min-height:40px;padding:0 2px;border-radius:12px;background:none;color:var(--mut);font-size:14px}
 .avtabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.links{display:grid;gap:10px}
+.kid{display:grid;gap:12px;margin-bottom:12px}
+.kh{display:flex;gap:12px;align-items:center}.kh svg{width:56px;height:56px;flex:none}.kh div{display:grid}.kh b{font-size:18px}.kh span{font-size:13px}
+.kst{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kst div{background:var(--soft);border-radius:14px;padding:10px 12px;display:grid;gap:2px}
+.kst span{font-size:12px;color:var(--mut);font-weight:700}.kst b{font-size:17px}
+.kst em{font-style:normal;font-size:13px;color:var(--mut);display:flex;align-items:center;gap:4px}.kst em svg{width:14px;height:14px}
+.kid details summary{font-weight:700;font-size:14px;cursor:pointer;min-height:36px;display:flex;align-items:center}
+.vrow{display:flex;justify-content:space-between;padding:8px 2px;border-top:1px solid var(--line);font-size:14px}
+.rm{justify-self:start;font-size:14px;color:var(--bad);min-height:36px}
+.sent .kid{background:var(--paper);color:var(--ink);margin:6px 0 10px;text-align:left}
+.empty{display:grid;gap:6px;text-align:center;padding:24px}
 .dice{justify-self:center;min-height:40px;padding:0 16px;border-radius:99px;font-size:14px}
 .sw{display:flex;gap:10px;flex-wrap:wrap}
 .sw button{width:44px;height:44px;border-radius:50%;padding:0;min-height:0;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
@@ -98,7 +110,7 @@ h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.015em}
 .mode svg{width:100%;height:70px}
 .sent{background:var(--ink);color:#fff;border-radius:22px;padding:18px;display:grid;gap:10px;margin-bottom:14px}
 .sent small{color:#b7c0da}
-.sent b{font-size:22px}
+.sent>b{font-size:22px}
 .sent .pri{background:#fff;color:var(--ink)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
@@ -124,7 +136,7 @@ h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.015em}
     </button>
   </div>
   <div class="stats" id="stats"></div>
-  <div class="links"><button id="toProfe">Armar una versión para un alumno</button></div>
+  <div class="links"><button class="pri" id="sendProg">Mandar mi progreso al profe</button><button id="toBoard">Soy el profe: tablero y versiones</button></div>
 </section>
 
 <style>
@@ -205,7 +217,7 @@ h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.015em}
 .done b{font-size:64px;font-weight:800;line-height:1}
 </style>
 <section class="view" id="vProfe" hidden>
-  <div class="top"><button class="ghost" data-home aria-label="Volver">‹ Volver</button><h2>Armar una versión</h2></div>
+  <div class="top"><button class="ghost" id="backBoard" aria-label="Volver">‹ Volver</button><h2>Armar una versión</h2></div>
   <p class="mut" style="margin:0 0 14px">Elegís qué entra, la app arma los ejercicios y te da un link. Cada alumno que lo abra hace exactamente los mismos ejercicios y te puede mandar el resultado.</p>
   <div class="form card">
     <div class="two"><label>Nombre de la versión<input id="pName" placeholder="Semana 3: corcheas"></label><label>Para<input id="pFor" placeholder="Nombre del alumno o grupo"></label></div>
@@ -219,6 +231,7 @@ h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.015em}
 
 <section class="view" id="vDone" hidden></section>
 <section class="view" id="vAva" hidden></section>
+<section class="view" id="vBoard" hidden></section>
 
 </main>
 <div id="confetti" aria-hidden="true"></div><div class="float" id="float" aria-hidden="true"></div>
