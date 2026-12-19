@@ -72,11 +72,16 @@ h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.015em}
 .avgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .avgrid button{padding:8px;min-height:0;background:var(--paper);border:2px solid var(--line);border-radius:18px;display:grid;justify-items:center;gap:4px;font-size:13px}
 .avgrid button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 3px #2f55e433}
-.avgrid svg{width:56px;height:56px}
+.avgrid svg{width:64px;height:64px}
+.avtabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--soft);border-radius:16px;padding:4px}
+.avtabs::-webkit-scrollbar{display:none}
+.avtabs button{min-height:40px;padding:0 2px;border-radius:12px;background:none;color:var(--mut);font-size:14px}
+.avtabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.dice{justify-self:center;min-height:40px;padding:0 16px;border-radius:99px;font-size:14px}
 .sw{display:flex;gap:10px;flex-wrap:wrap}
 .sw button{width:44px;height:44px;border-radius:50%;padding:0;min-height:0;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
 .sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
-.avbig{display:grid;place-items:center;margin:4px 0 12px}
+.avbig{display:grid;place-items:center;margin:4px 0 0}
 .avbig svg{width:120px;height:120px}
 </style>
 </head>

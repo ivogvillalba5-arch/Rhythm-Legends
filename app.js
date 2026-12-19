@@ -313,9 +313,15 @@ const starsFor=p=>p>=95?3:p>=80?2:p>=60?1:0;
 const lvKey=(k,i)=>k+i;
 const unlocked=(k,i)=>i===0||(DB.lv[lvKey(k,i-1)]||0)>0;
 
-/* muñequito */
+/* muñequito: cada alumno arma el suyo */
 const PAL=['#4C6FD6','#D9653B','#2F8F6B','#C2477A','#B8862B','#6A5FC9'];
 const INS=[['bat','Batería'],['baj','Bajo'],['gui','Guitarra'],['tec','Teclado'],['voz','Voz'],['otr','Otro']];
+const SKIN=['#F6D2B8','#E8B48F','#C98E63','#9C6644','#6B4430'];
+const HCOL=['#1E1A1A','#5A3A22','#C9A04E','#B5512A','#A7ADB5','#3B5BDB'];
+const SHIRT=['#16213E','#FFFFFF','#F2B705','#E23D5B','#2F8F6B','#8E5BD6'];
+const HAIR=[['corto','Corto'],['rulos','Rulos'],['largo','Largo'],['rodete','Rodete'],['rapado','Rapado'],['nada','Pelado']];
+const FACE=[['sonrisa','Sonrisa'],['feliz','Feliz'],['guino','Guiño'],['serio','Serio']];
+const ACC=[['nada','Nada'],['anteojos','Anteojos'],['auris','Auriculares'],['gorra','Gorra'],['vincha','Vincha'],['barba','Barba']];
 const K='#16213E';
 function instr(i){
  if(i==='bat')return `<path d="M13 34v6c0 2 5 3.5 11 3.5s11-1.5 11-3.5v-6" fill="${K}"/><ellipse cx="24" cy="34" rx="11" ry="3.5" fill="#fff" stroke="${K}" stroke-width="2"/><path d="M13 25l8 8M35 25l-8 8" stroke="${K}" stroke-width="2.6" stroke-linecap="round"/>`;
@@ -323,18 +329,39 @@ function instr(i){
  if(i==='tec')return `<rect x="8" y="31" width="32" height="11" rx="2" fill="#fff" stroke="${K}" stroke-width="2"/><path d="M14 31v11M20 31v11M26 31v11M32 31v11" stroke="${K}" stroke-width="1.6"/><path d="M11.5 31h4v6h-4zM23.5 31h4v6h-4zM29.5 31h4v6h-4z" fill="${K}"/>`;
  if(i==='voz')return `<rect x="29" y="21" width="7" height="11" rx="3.5" fill="${K}"/><path d="M32.5 32v9" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/>`;
  return `<path d="M29 22v13" stroke="${K}" stroke-width="2.4"/><circle cx="26" cy="35.5" r="3.5" fill="${K}"/><path d="M29 22l6 2v4l-6-2" fill="${K}"/>`;}
-const ava=(a=DB.ava||{i:'otr',c:0})=>`<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="${PAL[a.c%PAL.length]}"/><circle cx="24" cy="15.5" r="7" fill="#fff"/><path d="M10 48a14 14 0 0 1 28 0z" fill="#fff" opacity=".92"/>${instr(a.i)}</svg>`;
-let AV=null;
+const AVDEF={i:'otr',c:0,s:1,h:'corto',hc:0,f:'sonrisa',a:'nada',sh:0};
+function ava(x){const a={...AVDEF,...(x||DB.ava||{})},sk=SKIN[a.s%SKIN.length],hc=HCOL[a.hc%HCOL.length],sh=SHIRT[a.sh%SHIRT.length],bg=PAL[a.c%PAL.length];
+ const cap='M31 41C31 22 42 18 50 18C60 18 70 23 69 41C64 31 57 28 50 28C42 28 36 32 31 41Z';
+ let back='',hair='';
+ if(a.h==='corto')hair=`<path d="${cap}" fill="${hc}"/>`;
+ if(a.h==='rapado')hair=`<path d="${cap}" fill="${hc}" opacity=".45"/>`;
+ if(a.h==='rodete')hair=`<circle cx="50" cy="16" r="7.5" fill="${hc}"/><path d="${cap}" fill="${hc}"/>`;
+ if(a.h==='largo'){back=`<path d="M29 42C29 16 71 16 71 42L73 70H61V48H39V70H27Z" fill="${hc}"/>`;hair=`<path d="${cap}" fill="${hc}"/>`}
+ if(a.h==='rulos')hair=[[33,36],[37,27],[45,21],[55,21],[63,27],[67,36],[50,27]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7.5" fill="${hc}"/>`).join('');
+ const eyes=a.f==='guino'?`<path d="M40.5 44.5h5" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/><circle cx="57" cy="44" r="2.4" fill="${K}"/>`:`<circle cx="43" cy="44" r="2.4" fill="${K}"/><circle cx="57" cy="44" r="2.4" fill="${K}"/>`;
+ const mouth={sonrisa:`<path d="M44 51.5Q50 56.5 56 51.5" fill="none" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/>`,feliz:`<path d="M43.5 50.5Q50 59 56.5 50.5Z" fill="${K}"/>`,guino:`<path d="M44 51.5Q50 56.5 56 51.5" fill="none" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/>`,serio:`<path d="M45 53h10" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/>`}[a.f]||'';
+ const acc={anteojos:`<g fill="#ffffff55" stroke="${K}" stroke-width="2"><circle cx="43" cy="44" r="5.5"/><circle cx="57" cy="44" r="5.5"/></g><path d="M48.5 44h3" stroke="${K}" stroke-width="2"/>`,
+  auris:`<path d="M29 46C29 14 71 14 71 46" fill="none" stroke="${K}" stroke-width="4"/><rect x="25" y="40" width="8" height="13" rx="3" fill="${K}"/><rect x="67" y="40" width="8" height="13" rx="3" fill="${K}"/>`,
+  gorra:`<path d="M30 37C30 18 70 18 70 37Z" fill="${bg==='#E23D5B'?'#16213E':'#E23D5B'}"/><path d="M50 34L80 36Q72 40 50 38Z" fill="${K}"/>`,
+  vincha:`<path d="M31.5 33Q50 25 68.5 33" fill="none" stroke="#F2B705" stroke-width="4.5" stroke-linecap="round"/>`,
+  barba:`<path d="M32 45C33 64 67 64 68 45C64 55 58 56 50 56C42 56 36 55 32 45Z" fill="${hc}"/><path d="M45 52Q50 54 55 52" fill="none" stroke="${K}" stroke-width="2" stroke-linecap="round"/>`}[a.a]||'';
+ return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="28" fill="${bg}"/>${back}<path d="M14 100C14 77 30 68 50 68C70 68 86 77 86 100Z" fill="${sh}"/><rect x="44" y="56" width="12" height="14" rx="4" fill="${sk}"/><circle cx="31" cy="45" r="4" fill="${sk}"/><circle cx="69" cy="45" r="4" fill="${sk}"/><circle cx="50" cy="42" r="19" fill="${sk}"/>${hair}${eyes}${a.a==='barba'?'':mouth}${acc}<g style="filter:drop-shadow(0 0 .6px #fff)" transform="scale(2.0833) translate(${({bat:[0,0],tec:[0,5],baj:[3,11],gui:[3,11],voz:[6,12],otr:[6,12]})[a.i]})">${instr(a.i)}</g></svg>`}
+let AV=null,AT='h';
+const rnd=n=>Math.floor(Math.random()*n);
 function renderAva(){
- AV=AV||{...(DB.ava||{i:'bat',c:0}),name:DB.name||''};
+ AV=AV||{...AVDEF,...(DB.ava||{}),name:DB.name||''};
+ const tabs=[['h','Pelo'],['f','Cara'],['a','Extras'],['i','Toca'],['col','Colores']];
+ const opt=(key,list)=>`<div class="avgrid">${list.map(([k,l])=>`<button data-av="${key}" data-v="${k}" aria-pressed="${AV[key]===k}">${ava({...AV,[key]:k})}${l}</button>`).join('')}</div>`;
+ const sw=(key,list,lab)=>`<div class="lbl" style="margin:0">${lab}</div><div class="sw">${list.map((c,i)=>`<button data-av="${key}" data-v="${i}" data-num style="background:${c}" aria-pressed="${AV[key]===i}" aria-label="${lab} ${i+1}"></button>`).join('')}</div>`;
+ const body={h:opt('h',HAIR)+sw('hc',HCOL,'Color de pelo'),f:opt('f',FACE)+sw('s',SKIN,'Tono de piel'),a:opt('a',ACC),i:opt('i',INS),col:sw('sh',SHIRT,'Remera')+sw('c',PAL,'Fondo')}[AT];
  $('#vAva').innerHTML=`<div class="top"><button class="ghost" data-home>‹ Volver</button><h2>Tu muñequito</h2></div>
   <div class="card" style="display:grid;gap:14px"><div class="avbig">${ava(AV)}</div>
+  <button id="avRnd" class="dice">Al azar</button>
   <label style="display:grid;gap:6px;font-weight:700;color:var(--mut);font-size:14px">Tu nombre<input id="avName" value="${esc(AV.name)}" placeholder="Cómo te llamás"></label>
-  <div class="lbl" style="margin:0">Qué tocás</div><div class="avgrid">${INS.map(([k,l])=>`<button data-ai="${k}" aria-pressed="${AV.i===k}">${ava({i:k,c:AV.c})}${l}</button>`).join('')}</div>
-  <div class="lbl" style="margin:0">Color</div><div class="sw">${PAL.map((c,i)=>`<button data-ac="${i}" style="background:${c}" aria-pressed="${AV.c===i}" aria-label="Color ${i+1}"></button>`).join('')}</div>
+  <div class="avtabs">${tabs.map(([k,l])=>`<button data-at="${k}" aria-pressed="${AT===k}">${l}</button>`).join('')}</div>
+  <div style="display:grid;gap:12px">${body}</div>
   <button class="pri" id="avSave">Listo</button></div>`;
 }
-
 /* mapa */
 function renderMap(){
  document.querySelectorAll('[data-map]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.map===MAP));
@@ -397,9 +424,10 @@ document.addEventListener('click',e=>{
  if(b.id==='lvNext'){const {k,i}=SET.lvl;startLevel(k,i+1);return}
  if(b.id==='lvAgain'){const {k,i}=SET.lvl;startLevel(k,i);return}
  if(b.id==='toAva'){AV=null;renderAva();view('vAva');return}
- if(d.ai){AV.name=$('#avName').value;AV.i=d.ai;renderAva();return}
- if(d.ac!==undefined){AV.name=$('#avName').value;AV.c=+d.ac;renderAva();return}
- if(b.id==='avSave'){DB.ava={i:AV.i,c:AV.c};DB.name=$('#avName').value.trim();save();home();return}
+ if(d.av){AV.name=$('#avName').value;AV[d.av]=d.num!==undefined?+d.v:d.v;renderAva();return}
+ if(d.at){AV.name=$('#avName').value;AT=d.at;renderAva();return}
+ if(b.id==='avRnd'){AV={...AV,name:$('#avName').value,h:HAIR[rnd(6)][0],hc:rnd(6),f:FACE[rnd(4)][0],s:rnd(5),a:ACC[rnd(6)][0],sh:rnd(6),c:rnd(6)};renderAva();return}
+ if(b.id==='avSave'){const {name,...av}=AV;DB.ava=av;DB.name=$('#avName').value.trim();save();home();return}
  if(d.start){const o={...DEF[d.start],...(DB.opt[d.start]||{})};start(o);return}
  if(b.id==='goSet'){const L=readLink();start(L,L);return}
  if(b.id==='toProfe'){renderProfe();view('vProfe');return}
