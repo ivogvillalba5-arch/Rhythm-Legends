@@ -369,7 +369,14 @@ const PANT=[['jean','Jean'],['pantalon','Pantalón'],['pollera','Pollera'],['sho
 const PCOL=['#3b5b8a','#2b2b33','#6b4a2e','#4f6b3a','#8a8f99','#7a2a2a'];
 const ZCOL=['#f2f2f2','#2b1a0a','#a8231a','#2f55e4','#6b4423','#f2b705'];
 const OBJ=[['palillos','Palillos'],['guitarra','Guitarra'],['bajo','Bajo'],['micro','Micrófono'],['flauta','Flauta'],['violin','Violín'],['libro','Libro'],['rollo','Rollo'],['baston','Bastón'],['farol','Farol'],['llave','Llave'],['nada','Nada']];
-const AVDEF2={s:1,h:'corto',hc:1,oj:'marron',f:'sonrisa',a:'nada',ro:'campera',sh:0,es:'rayas',pa:'jean',pc:0,zc:0,ob:'palillos',c:0};
+const GEN=[['m','Varón'],['f','Mujer']];
+const HAIR_G={m:[['corto','Corto'],['rulos','Rulos'],['peinado','Peinado al costado'],['rapado','Rapado'],['nada','Pelado']],f:[['largo','Largo'],['melena','Melena'],['colita','Colita'],['trenzas','Trenzas'],['rodete','Rodete'],['rulosl','Rulos largos']]};
+const ROPA_G={m:[['remera','Remera'],['campera','Campera'],['buzo','Buzo'],['chaleco','Chaleco'],['capa','Capa de peregrino']],f:[['remera','Remera'],['campera','Campera'],['buzo','Buzo'],['chaleco','Chaleco'],['capa','Capa de peregrino'],['vestido','Vestido']]};
+const PANT_G={m:[['jean','Jean'],['pantalon','Pantalón'],['short','Short']],f:[['jean','Jean'],['pantalon','Pantalón'],['pollera','Pollera'],['short','Short']]};
+const ACC_G={m:[['nada','Nada'],['anteojos','Anteojos'],['auris','Auriculares'],['gorra','Gorra'],['sombrero','Sombrero de peregrino'],['barba','Barba'],['corona','Corona']],f:[['nada','Nada'],['anteojos','Anteojos'],['auris','Auriculares'],['gorra','Gorra'],['sombrero','Sombrero de peregrino'],['vincha','Vincha'],['mono','Moño'],['corona','Corona']]};
+const GDEF={m:{h:'corto',ro:'campera',pa:'jean',a:'nada'},f:{h:'largo',ro:'remera',pa:'pollera',a:'mono'}};
+const genOf=v=>v&&v.g?v.g:((v&&(['largo','trenzas','rodete','melena','colita','rulosl'].includes(v.h)||v.ro==='vestido'||v.pa==='pollera'))?'f':'m');
+const AVDEF2={g:'m',s:1,h:'corto',hc:1,oj:'marron',f:'sonrisa',a:'nada',ro:'campera',sh:0,es:'rayas',pa:'jean',pc:0,zc:0,ob:'palillos',c:0};
 const I2O={bat:'palillos',gui:'guitarra',baj:'bajo',tec:'libro',voz:'micro',otr:'flauta'};
 /* personaje 48x64: contornos del color de cada parte, 4 tonos agrupados, luz arriba-izquierda, pies en la misma línea */
 function ava(x){const a={...AVDEF2,...(x||(typeof DB!=='undefined'&&DB.ava)||{})};if(!a.ob||(!(x||{}).ob&&a.i&&!a.ro))a.ob=I2O[a.i]||a.ob;
@@ -388,7 +395,10 @@ function ava(x){const a={...AVDEF2,...(x||(typeof DB!=='undefined'&&DB.ava)||{})
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)put(x,y,bg);
  const est=(x,y,t,col)=>a.es==='rayas'?((y%3===0)?(col===t.d||col===t.dd?'#7d1a13':'#b3261c'):null):a.es==='lunares'?(((x+(y%6<3?0:2))%4===0&&y%3===1)?mix(col,'#ffffff',.6):null):null;
  // ---- detrás ----
- if(a.h==='largo')draw((x,y)=>(((x-23.5)/12.5)**2+((y-17)/11)**2<=1)||(x>=11&&x<=36&&y>=17&&y<=42&&!((x<13||x>34)&&y>40)),hc,{pat:(x,y,t)=>(x%5===2&&y>22&&y<40)?t.d:null});
+ const G2=genOf(a);
+ if(a.h==='largo'||a.h==='rulosl')draw((x,y)=>(((x-23.5)/12.5)**2+((y-17)/11)**2<=1)||(x>=11&&x<=36&&y>=17&&y<=42&&!((x<13||x>34)&&y>40)),hc,{pat:a.h==='rulosl'?(x,y,t)=>((x*5+y*3)%7===0)?t.dd:(((x*3+y*5)%9===0)?t.l:null):(x,y,t)=>(x%5===2&&y>22&&y<40)?t.d:null});
+ if(a.h==='melena')draw((x,y)=>(((x-23.5)/12.5)**2+((y-16)/10)**2<=1)||(x>=11&&x<=36&&y>=16&&y<=29),hc,{pat:(x,y,t)=>(x%4===2&&y>18)?t.d:null});
+ if(a.h==='colita')draw((x,y)=>((x-36)/4)**2+((y-24)/10)**2<=1&&y>=14,hc,{pat:(x,y,t)=>(y%3===0)?t.d:null});
  if(a.h==='trenzas')for(const bx of [9,35])draw((x,y)=>x>=bx&&x<=bx+3&&y>=16&&y<=44,hc,{pat:(x,y,t)=>(y%4===0)?t.dd:((y%4===1)?t.l:null)});
  if(a.h==='trenzas'){draw(R(9,45,12,46),'#a8231a',{flat:true});draw(R(35,45,38,46),'#a8231a',{flat:true})}
  if(a.ro==='capa')draw((x,y)=>y>=28&&y<=56&&Math.abs(x-23.5)<=Math.min(16,11+(y-28)*.45),BR,{sw:3,pat:(x,y,t)=>(x%6===0&&y>40)?t.d:null});
@@ -424,17 +434,21 @@ function ava(x){const a={...AVDEF2,...(x||(typeof DB!=='undefined'&&DB.ava)||{})
  const head=(x,y)=>x>=13&&x<=34&&y>=6&&y<=28&&!((x<16||x>31)&&(y<9||y>25))&&!((x<14||x>33)&&(y<11||y>23))&&!((x<18||x>29)&&y>27);
  draw(head,sk,{sw:1,pat:(x,y,t,col)=>col===t.l?null:col});
  // ---- pelo ----
- let hm=null,HY=['corto','largo','trenzas','rodete'];
+ let hm=null,HY=['corto','largo','trenzas','rodete','melena','colita','peinado'];
  if(HY.includes(a.h))hm=(x,y)=>(x>=12&&x<=35&&y>=3&&y<=13&&!((x<15||x>32)&&y<5)&&!((x<13||x>34)&&y<8)&&(y<=10||x<=15||x>=32||y<=10+[0,2,3,1,2][x%5]))||((x<=15&&x>=12||x>=32&&x<=35)&&y>=8&&y<=(a.h==='corto'?17:20));
+ if(a.h==='rulosl')hm=(x,y)=>[[15,7],[19,4],[24,3],[29,4],[33,7],[12,11],[35,11],[12,16],[35,16],[12,21],[35,21],[18,8],[30,8],[24,7],[21,5],[27,5]].some(([cx,cy])=>(x-cx)**2+(y-cy)**2<=10)&&!(x>15&&x<32&&y>11);
  if(a.h==='rulos')hm=(x,y)=>[[15,7],[19,4],[24,3],[29,4],[33,7],[12,11],[35,11],[12,16],[35,16],[18,8],[30,8],[24,7],[21,5],[27,5]].some(([cx,cy])=>(x-cx)**2+(y-cy)**2<=10)&&!(x>15&&x<32&&y>11&&y<20);
  if(a.h==='rapado')hm=(x,y)=>head(x,y)&&y<=11;
  if(hm){draw(hm,hc,{sw:2,pat:a.h==='rapado'?(x,y)=>(x+y)%2?mix(hc,sk,.45):null:(a.h==='rulos'?(x,y,t)=>((x*5+y*3)%8===0)?t.dd:(((x*3+y*7)%11===0)?t.l:null):(x,y,t)=>(x%5===1&&y>6&&y<11)?t.d:null)});
   if(a.h!=='rapado'&&a.h!=='rulos')for(const [hx,hy] of [[18,6],[19,6],[20,5],[21,5],[22,5],[19,7]])if(G[hy][hx]&&G[hy][hx]!==HT.o)put(hx,hy,HT.l)}
  if(a.h==='rodete')draw((x,y)=>(x-23.5)**2+(y-2.5)**2<=8,hc);
+ if(a.h==='peinado'){for(let y=4;y<=9;y++)put(19,y,HT.o);for(let x=20;x<=31;x++)if(G[4][x]&&G[4][x]!==HT.o)put(x,4,HT.l);draw((x,y)=>x>=20&&x<=33&&y>=2&&y<=5&&!(x>31&&y<4),hc)}
+ if(a.h==='colita')draw(R(32,10,35,13),'#a8231a');
  // ---- cara ----
  const eye=(ex,cl)=>{if(cl){put(ex,19,ST.o);put(ex+1,19,ST.o);put(ex-1,18,ST.o);put(ex+2,18,ST.o);return}
   put(ex,17,'#140a03');put(ex+1,17,'#140a03');put(ex,18,'#140a03');put(ex+1,18,eyeC==='#1d1208'?'#140a03':eyeC);put(ex,19,'#140a03');put(ex+1,19,'#140a03');put(ex+1,17,'#ffffff')};
  eye(18,a.f==='guino');eye(28,false);
+ if(G2==='f'){put(17,16,'#140a03');put(30,16,'#140a03');if(a.f!=='guino')put(17,17,'#140a03');put(30,17,'#140a03')}
  const br=hm?HT.o:ST.o;
  if(a.f==='serio'){put(17,15,br);put(18,15,br);put(19,16,br);put(28,16,br);put(29,15,br);put(30,15,br)}else{[17,18,19].forEach(x=>put(x,15,br));[28,29,30].forEach(x=>put(x,15,br))}
  put(24,20,ST.d);put(24,21,ST.d);put(23,22,ST.d);put(24,22,ST.dd);
@@ -442,6 +456,7 @@ function ava(x){const a={...AVDEF2,...(x||(typeof DB!=='undefined'&&DB.ava)||{})
  if(a.f==='sonrisa'||a.f==='guino'){put(20,23,ST.o);put(27,23,ST.o);for(let x=21;x<=26;x++)put(x,24,ST.o);put(22,25,ST.d);put(25,25,ST.d)}
  if(a.f==='feliz'){for(let x=20;x<=27;x++)put(x,23,ST.o);for(let x=21;x<=26;x++)put(x,24,WH);put(20,24,ST.o);put(27,24,ST.o);for(let x=21;x<=26;x++)put(x,25,x>=23&&x<=24?'#d9575c':'#8a2a20');for(let x=21;x<=26;x++)put(x,26,ST.o)}
  if(a.f==='serio'){for(let x=21;x<=26;x++)put(x,24,ST.o)}
+ if(G2==='f'&&a.f!=='feliz'){const lip=mix(sk,'#c0394a',.55);for(let x=22;x<=25;x++)put(x,25,lip)}
  // ---- accesorios ----
  if(a.a==='anteojos'){for(const g of [16,26]){for(let x=g;x<=g+5;x++){put(x,16,'#140a03');put(x,20,'#140a03')}for(let y=16;y<=20;y++){put(g,y,'#140a03');put(g+5,y,'#140a03')}put(g+1,17,'#dfeaf5')}for(let x=22;x<=25;x++)put(x,17,'#140a03');put(14,17,'#140a03');put(15,17,'#140a03');put(32,17,'#140a03');put(33,17,'#140a03')}
  if(a.a==='barba'){draw((x,y)=>head(x,y)&&y>=21&&!(y>=23&&y<=25&&x>=20&&x<=27)&&!(y<=22&&x>=17&&x<=30),hc,{pat:(x,y,t)=>((x*3+y*5)%7===0)?t.dd:null});for(let x=21;x<=26;x++)put(x,24,ST.o)}
@@ -450,6 +465,7 @@ function ava(x){const a={...AVDEF2,...(x||(typeof DB!=='undefined'&&DB.ava)||{})
  if(a.a==='sombrero'){draw((x,y)=>x>=15&&x<=32&&y>=0&&y<=9&&!((x<17||x>30)&&y<2),BR);draw(R(5,9,42,12),BR,{sw:3});draw(R(15,7,32,8),'#f2b705',{flat:true,line:'#a87a00'});draw(R(30,2,33,5),'#f6e7bf')}
  if(a.a==='corona')draw((x,y)=>x>=16&&x<=31&&y>=1&&y<=6&&(y>=4||(x-16)%5===0||(x-16)%5===1&&y>=2),'#f2b705',{pat:(x,y)=>(y===5&&(x===19||x===28))?'#a8231a':((y===5&&x===23)?'#2F55E4':null)});
  if(a.a==='vincha')draw(R(12,10,35,12),'#f2b705');
+ if(a.a==='mono'){draw((x,y)=>((x-30)/3.2)**2+((y-6)/2.6)**2<=1,'#d9475a');draw((x,y)=>((x-36)/3.2)**2+((y-6)/2.6)**2<=1,'#d9475a');draw(R(32,5,34,7),'#b3263a')}
  // ---- objeto en la mano derecha (mano en x34..38, y43..47) ----
  const PL={k:'#2b1a0a',w:'#d9b47a',W:'#8a5a2b',V:'#5e3a18',b:'#c0843f',B:'#7a4a1e',g:'#d4d9e0',G:'#8a9099',y:'#f2b705',Y:'#b07f00',r:'#b3261c',R:'#e05544',c:'#f6e7bf',C:'#cdb480',m:'#7a56c4',M:'#4c3485',s:'#ffffff'};
  const OB={palillos:[["........kk",".......kwk","......kwk.",".....kwk..","....kwk...","...kWk....","..kWk.....",".kVk......","kVk.......","kk........"],37,34],
@@ -472,15 +488,16 @@ function ava(x){const a={...AVDEF2,...(x||(typeof DB!=='undefined'&&DB.ava)||{})
 let AV=null,AT='h';
 const rnd=n=>Math.floor(Math.random()*n);
 function renderAva(){
- if(!AV){AV={...AVDEF2,...(DB.ava||{}),name:DB.name||''};if(DB.ava&&!DB.ava.ro&&DB.ava.i)AV.ob=I2O[DB.ava.i]||AV.ob}
- const tabs=[['h','Pelo'],['f','Cara'],['ro','Ropa'],['a','Extras'],['ob','Objeto'],['col','Fondo']];
+ if(!AV){AV={...AVDEF2,...(DB.ava||{}),name:DB.name||''};AV.g=genOf(DB.ava||AV);if(DB.ava&&!DB.ava.ro&&DB.ava.i)AV.ob=I2O[DB.ava.i]||AV.ob}
+ const tabs=[['g','Persona'],['h','Pelo'],['f','Cara'],['ro','Ropa'],['a','Extras'],['ob','Objeto'],['col','Fondo']];const g=genOf(AV);
  const opt=(key,list)=>`<div class="avgrid">${list.map(([k,l])=>`<button data-av="${key}" data-v="${k}" aria-pressed="${AV[key]===k}">${ava({...AV,[key]:k})}${l}</button>`).join('')}</div>`;
  const sw=(key,list,lab)=>`<div class="lbl" style="margin:0">${lab}</div><div class="sw">${list.map((c,i)=>`<button data-av="${key}" data-v="${i}" data-num style="background:${c}" aria-pressed="${AV[key]===i}" aria-label="${lab} ${i+1}"></button>`).join('')}</div>`;
  const swk=(key,list,lab)=>`<div class="lbl" style="margin:0">${lab}</div><div class="sw">${list.map(([k,l,c])=>`<button data-av="${key}" data-v="${k}" style="background:${c}" aria-pressed="${AV[key]===k}" aria-label="${lab}: ${l}"></button>`).join('')}</div>`;
  const tit=t=>`<div class="lbl" style="margin:4px 0 0">${t}</div>`;
- const body={h:opt('h',HAIR)+sw('hc',HCOL,'Color de pelo'),f:opt('f',FACE)+swk('oj',EYES,'Color de ojos')+sw('s',SKIN,'Tono de piel'),
-  ro:tit('Arriba')+opt('ro',ROPA)+sw('sh',SHIRT,'Color')+tit('Estampa')+opt('es',ESTAMPA)+tit('Abajo')+opt('pa',PANT)+sw('pc',PCOL,'Color de abajo')+sw('zc',ZCOL,'Zapatillas'),
-  a:opt('a',ACC),ob:opt('ob',OBJ),col:sw('c',PAL,'Fondo')}[AT];
+ const genB=`<div class="gen">${GEN.map(([k,l])=>`<button data-gen="${k}" aria-pressed="${g===k}">${ava({...AV,...(g===k?{}:GDEF[k]),g:k})}<b>${l}</b></button>`).join('')}</div>`;
+ const body={g:genB,h:opt('h',HAIR_G[g])+sw('hc',HCOL,'Color de pelo'),f:opt('f',FACE)+swk('oj',EYES,'Color de ojos')+sw('s',SKIN,'Tono de piel'),
+  ro:tit('Arriba')+opt('ro',ROPA_G[g])+sw('sh',SHIRT,'Color')+tit('Estampa')+opt('es',ESTAMPA)+tit('Abajo')+opt('pa',PANT_G[g])+sw('pc',PCOL,'Color de abajo')+sw('zc',ZCOL,'Zapatillas'),
+  a:opt('a',ACC_G[g]),ob:opt('ob',OBJ),col:sw('c',PAL,'Fondo')}[AT];
  $('#vAva').innerHTML=`<div class="top"><button class="ghost" data-home>‹ Volver</button><h2>Tu muñequito</h2></div>
   <div class="card" style="display:grid;gap:14px"><div class="avbig">${ava(AV)}</div>
   <button id="avRnd" class="dice">Al azar</button>
@@ -614,10 +631,11 @@ document.addEventListener('click',e=>{
  if(d.lvl!==undefined){renderIntro(MAP,+d.lvl);return}
  if(b.id==='lvNext'){const {k,i}=SET.lvl;renderIntro(k,i+1);return}
  if(b.id==='lvAgain'){const {k,i}=SET.lvl;startLevel(k,i);return}
- if(b.id==='toAva'){AV=null;renderAva();view('vAva');return}
+ if(b.id==='toAva'){AV=null;AT='g';renderAva();view('vAva');return}
  if(d.av){AV.name=$('#avName').value;AV[d.av]=d.num!==undefined?+d.v:d.v;renderAva();return}
+ if(d.gen){AV.name=$('#avName').value;if(genOf(AV)!==d.gen)AV={...AV,...GDEF[d.gen]};AV.g=d.gen;AT='h';renderAva();return}
  if(d.at){AV.name=$('#avName').value;AT=d.at;renderAva();return}
- if(b.id==='avRnd'){const P=L=>L[rnd(L.length)][0];AV={...AV,name:$('#avName').value,h:P(HAIR),hc:rnd(6),f:P(FACE),s:rnd(5),oj:P(EYES),a:P(ACC),ro:P(ROPA),es:P(ESTAMPA),pa:P(PANT),sh:rnd(6),pc:rnd(6),zc:rnd(6),c:rnd(6)};renderAva();return}
+ if(b.id==='avRnd'){const P=L=>L[rnd(L.length)][0];const g=genOf(AV);AV={...AV,g,name:$('#avName').value,h:P(HAIR_G[g]),hc:rnd(6),f:P(FACE),s:rnd(5),oj:P(EYES),a:P(ACC_G[g]),ro:P(ROPA_G[g]),es:P(ESTAMPA),pa:P(PANT_G[g]),sh:rnd(6),pc:rnd(6),zc:rnd(6),c:rnd(6)};renderAva();return}
  if(b.id==='avSave'){const {name,...av}=AV;DB.ava=av;DB.name=$('#avName').value.trim();save();home();return}
  if(d.start){const o={...DEF[d.start],...(DB.opt[d.start]||{})};start(o);return}
  if(b.id==='goSet'){const L=readLink();start(L,L);return}
@@ -661,6 +679,7 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!$(
 $('#artM').innerHTML=[0,1,2,3,4].map(i=>`<line x1="0" x2="300" y1="${12+i*11}" y2="${12+i*11}" stroke="#8a7350" stroke-width="1.5"/>`).join('')+[56,45,39,45,34,28,39,56].map((y,i)=>`<ellipse cx="${30+i*34}" cy="${y}" rx="7.5" ry="5.6" transform="rotate(-20 ${30+i*34} ${y})" fill="#2b1a0a"/><line x1="${37+i*34}" x2="${37+i*34}" y1="${y-2}" y2="${y-30}" stroke="#2b1a0a" stroke-width="2"/>`).join('');
 
 if('serviceWorker' in navigator&&location.protocol==='https:'){const habia=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(habia&&!rl){rl=true;location.reload()}});addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))}
+if(/[?&]test\b/.test(location.search))window.__A={ava,HAIR_G,ROPA_G,PANT_G,ACC_G,EYES,FACE,ESTAMPA,OBJ};
 if(/[?&]test\b/.test(location.search))window.__T={perfect(){ANS=O.k==='r'?JSON.parse(JSON.stringify(EX.beats)):EX.ev.map(e=>e.r?null:e.k);check()},partial(){if(O.k!=='r')ANS=EX.ev.map((e,i)=>e.r?null:(i<2?e.k:undefined));check()}};
 document.addEventListener('pointerdown',()=>{if(MUS.unlocked)return;MUS.unlocked=true;const w=MUS.want;MUS.src='__';music(w)},{capture:true});
 const mb=$('#musBtn');if(mb){mb.setAttribute('aria-pressed',MUS.on);mb.setAttribute('aria-label',MUS.on?'Apagar la música':'Prender la música')}
