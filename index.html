@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Press+Start+2P&family=Cormorant+Garamond:ital,wght@1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Press+Start+2P&family=Jersey+10&family=Cormorant+Garamond:ital,wght@1,600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f5fa;--paper:#fff;--ink:#16213e;--mut:#5d6781;--line:#dde2ee;--soft:#eceff7;--acc:#2f55e4;--onacc:#fff;--ok:#16935f;--okbg:#dcf3e8;--bad:#d2334a;--badbg:#fbe1e5;--warn:#c98a06;color-scheme:light}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -370,5 +370,97 @@ blockquote cite{color:#a8231a!important}
 <style>#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw;text-align:center;z-index:20}#toast.on{opacity:1}</style>
 <script src="vendor/vexflow.js"></script>
 <script src="app.js"></script>
+<style id="s16">
+/* ===== Estilo 16 bits ===== */
+:root{--hi:#fffaf0;--sh:#c9a46a;--dk:#2b1a0a;--gold1:#ffe27a;--gold2:#f2b705;--gold3:#b37d00}
+
+/* tipografía 16 bits: más fina y legible */
+h1,h2,.brand,.lvl .tx b,.intro h1,.node,.pri,.seg2 button,.goon b,.cartela b,.mode b,.stats b,.capi,.gen b,.rl h1,.pergam .t,.done b.cayo{font-family:"Jersey 10",monospace!important;font-weight:700!important;letter-spacing:.6px}
+.lvl .tx b{font-size:22px!important;line-height:1!important}
+.me h1{font-size:32px!important}.intro h1{font-size:34px!important;line-height:1!important}
+.goon b{font-size:32px!important;line-height:1.2!important}
+.cartela b{font-size:28px!important}.seg2 button{font-size:21px!important}.node{font-size:40px!important}
+.top h2{font-size:24px!important}
+
+/* ventanas: pergamino con degradé, bisel claro arriba y sombra abajo, ribete dorado */
+.card,.mode,.stats div,.pergam,.links button:not(.pri),.intro blockquote,.done blockquote{
+ background:linear-gradient(180deg,#fffaea 0%,#f6e6bd 55%,#ecd49c 100%)!important;
+ border:3px solid var(--dk)!important;border-radius:6px!important;
+ box-shadow:inset 0 0 0 2px #e2b85a,inset 3px 3px 0 2px var(--hi),inset -3px -3px 0 2px var(--sh),0 3px 0 #6b5236,0 6px 0 #2b1a0a44!important}
+.intro blockquote,.done blockquote{border-left:10px solid #a8231a!important;background:linear-gradient(90deg,#fdf3d6,#f3e0b0)!important}
+.cartela{border-radius:6px;background:linear-gradient(180deg,#fffaea,#f1dcaa)!important;
+ box-shadow:inset 0 0 0 2px #e2b85a,inset 3px 3px 0 2px var(--hi),inset -3px -3px 0 2px var(--sh),0 4px 0 #6b5236,0 8px 0 #2b1a0a33!important}
+.cartela b{color:#a8231a;text-shadow:1px 1px 0 #f6c08a,2px 2px 0 #5a1410}
+
+/* botón dorado de "próxima etapa" */
+.goon{border-radius:6px!important;background:linear-gradient(180deg,var(--gold1) 0%,var(--gold2) 50%,#d99a00 100%)!important;
+ box-shadow:inset 0 3px 0 #fff4c2,inset 0 -4px 0 var(--gold3),0 4px 0 #6b4a00,0 8px 0 #2b1a0a33!important}
+.goon b{text-shadow:1px 1px 0 #fff2b0}
+
+/* selector Rítmico / Melódico */
+.seg2{border-radius:6px!important;background:linear-gradient(180deg,#e8d29e,#f6e8c4)!important;box-shadow:inset 0 3px 0 #c9a46a,0 3px 0 #6b5236!important}
+.seg2 button{border-radius:4px!important}
+.seg2 button[aria-pressed=true]{background:linear-gradient(180deg,var(--gold1),var(--gold2) 60%,#d99a00)!important;box-shadow:inset 0 2px 0 #fff4c2,inset 0 -3px 0 var(--gold3),0 2px 0 #2b1a0a!important}
+
+/* medallones del mapa con volumen y aro dorado */
+.node{--c:#f3e6c2;--c2:#d9c391;border:3px solid var(--dk)!important;
+ background:radial-gradient(circle at 34% 30%,#fffdf4 0 9%,var(--c) 24%,var(--c2) 78%)!important;
+ box-shadow:inset 0 0 0 3px #e2b85a,inset 0 0 0 5px #00000022,inset -5px -7px 0 3px #00000026,0 4px 0 #2b1a0a!important;
+ text-shadow:2px 2px 0 #00000055}
+.node.done{--c:#3aa983;--c2:#1f6b52;color:#fff!important}
+.lvl:nth-child(4n+2) .node.done{--c:#3a86bf;--c2:#1d4c72}
+.lvl:nth-child(4n+3) .node.done{--c:#7a56b0;--c2:#45286e}
+.lvl:nth-child(4n) .node.done{--c:#d5463a;--c2:#841a14}
+.node.open{--c:#ffd84a;--c2:#d99a00;color:#2b1a0a!important;text-shadow:1px 1px 0 #fff2b0;
+ box-shadow:inset 0 0 0 3px #fff2b0,inset -5px -7px 0 3px #00000022,0 0 0 5px #f2b70566,0 4px 0 #2b1a0a!important}
+.node:disabled{color:#8a7350!important;text-shadow:none}
+
+/* grabado enmarcado como cuadro */
+.grab{border-radius:6px;background:#2b1a0a!important;padding:6px!important;
+ box-shadow:inset 0 0 0 2px #e2b85a,0 4px 0 #6b5236,0 8px 0 #2b1a0a33!important}
+.capi{border-radius:4px;background:linear-gradient(180deg,#d5463a,#8a1d16)!important;box-shadow:inset 2px 2px 0 #f08a70,inset -2px -2px 0 #5a1410,2px 3px 0 #2b1a0a!important}
+.musbtn{border-radius:6px!important;background:linear-gradient(180deg,#fffaea,#ecd49c)!important;box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--sh),0 3px 0 #2b1a0a!important}
+.pri{border-radius:6px!important;background:linear-gradient(180deg,var(--gold1),var(--gold2) 55%,#d99a00)!important;color:#2b1a0a!important;box-shadow:inset 0 3px 0 #fff4c2,inset 0 -4px 0 var(--gold3),0 4px 0 #2b1a0a!important}
+.me .avb>svg:not(.carga){border-radius:6px;box-shadow:inset 0 0 0 2px #e2b85a,0 3px 0 #2b1a0a!important}
+
+/* ===== v2: marcos ornamentados pixel ===== */
+.card,.mode,.stats div,.pergam,.cartela,.grab,.seg2,.goon,.links button:not(.pri){border-style:solid!important;border-width:16px!important;border-radius:0!important;
+ border-image:url(pixel/marco.png) 8 / 16px round!important;image-rendering:pixelated;outline:0!important;
+ box-shadow:0 5px 0 #2b1a0a55!important}
+.card,.pergam,.mode,.stats div,.links button:not(.pri){background:linear-gradient(180deg,#fffaea 0%,#f6e6bd 55%,#ecd49c 100%)!important}
+.cartela{padding:4px 10px!important}
+.goon{padding:6px 10px!important}
+.seg2{padding:0!important}
+.grab{padding:0!important;background:#2b1a0a!important}
+.intro .card{padding:6px 8px!important}
+
+/* ===== medallones dibujados ===== */
+.node{border:0!important;background:url(pixel/m_piedra.png) center/100% 100% no-repeat!important;image-rendering:pixelated;
+ box-shadow:none!important;filter:drop-shadow(0 4px 0 #2b1a0a88);color:#2b1a0a!important;text-shadow:none!important;animation:none!important}
+.node.done{color:#fff!important;text-shadow:2px 2px 0 #2b1a0a!important}
+.node.done{background-image:url(pixel/m_verde.png)!important}
+.lvl:nth-child(4n+2) .node.done{background-image:url(pixel/m_azul.png)!important}
+.lvl:nth-child(4n+3) .node.done{background-image:url(pixel/m_violeta.png)!important}
+.lvl:nth-child(4n) .node.done{background-image:url(pixel/m_rojo.png)!important}
+.node.open{background-image:url(pixel/m_oro.png)!important;text-shadow:2px 2px 0 #fff2b0!important;filter:drop-shadow(0 0 6px #ffd84acc) drop-shadow(0 4px 0 #2b1a0a88)}
+.node:disabled svg{opacity:.75}
+
+/* ===== paisaje del mapa ===== */
+.lvl::after{content:"";position:absolute;pointer-events:none;image-rendering:pixelated;background-repeat:no-repeat;background-size:100% 100%;z-index:0}
+.lvl .tx,.lvl .node{z-index:1}
+.lvl:nth-child(8n+2)::after{right:2px;bottom:-14px;width:54px;height:57px;background-image:url(pixel/arbol.png)}
+.lvl:nth-child(8n+6)::after{right:6px;bottom:-12px;width:45px;height:33px;background-image:url(pixel/cartel.png)}
+.lvl:nth-child(8n)::after{left:0;top:4px;width:48px;height:27px;background-image:url(pixel/roca.png)}
+.lvl:nth-child(8n+4)::after{left:4px;top:-6px;width:54px;height:45px;background-image:url(pixel/pino.png)}
+.lvl:nth-child(4n+3)::after{left:0;bottom:-10px;width:48px;height:18px;background-image:url(pixel/flores.png)}
+.lvl:nth-child(4n+1)::after{right:4px;top:-10px;width:36px;height:30px;background-image:url(pixel/pino.png)}
+
+.capi{font-size:38px!important;padding:8px 9px 6px!important}
+.lvl .tx{position:relative}
+.pri{font-size:20px!important;line-height:1.1!important}
+.top h2{font-size:22px!important;line-height:1.1!important}h2{font-size:20px}
+.mode b{font-size:22px!important}.stats b{font-size:28px!important}.gen b{font-size:19px!important}
+.rl h1{font-size:25px!important;line-height:1.15!important}.pergam .t{font-size:19px!important}.done b.cayo{font-size:21px!important;line-height:1.2!important}
+</style>
 </body>
 </html>
