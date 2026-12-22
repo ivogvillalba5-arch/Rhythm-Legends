@@ -339,6 +339,10 @@ const COIN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#f2b7
 const fmtN=n=>Math.round(n).toLocaleString('es-AR');
 const starsFor=p=>p>=95?3:p>=80?2:p>=60?1:0;
 const lvKey=(k,i)=>k+i;
+/* premios: piezas del personaje que se ganan al pasar etapas */
+const PREMIOS={a:{sombrero:['r',2,'Sombrero de peregrino'],corona:['m',5,'Corona']},ro:{capa:['r',4,'Capa de peregrino']},ob:{libro:['r',0,'Libro'],rollo:['r',3,'Rollo'],baston:['r',5,'Bastón'],llave:['r',9,'Llave'],farol:['m',2,'Farol']}};
+const bloqueado=(key,v)=>{const p=(PREMIOS[key]||{})[v];return !!p&&!(DB.lv||{})[lvKey(p[0],p[1])]};
+const premioDe=(k,i)=>{for(const key in PREMIOS)for(const v in PREMIOS[key]){const p=PREMIOS[key][v];if(p[0]===k&&p[1]===i)return {key,v,nom:p[2]}}return null};
 const unlocked=(k,i)=>i===0||(DB.lv[lvKey(k,i-1)]||0)>0;
 
 /* muñequito: cada alumno arma el suyo */
@@ -408,7 +412,7 @@ const rnd=n=>Math.floor(Math.random()*n);
 function renderAva(){
  if(!AV){AV={...avNorm(DB.ava||{}),name:DB.name||''}}
  const tabs=[['g','Persona'],['h','Pelo'],['f','Cara'],['ro','Ropa'],['a','Extras'],['ob','Objeto'],['col','Fondo']];const g=genOf(AV);
- const opt=(key,list)=>`<div class="avgrid">${list.map(([k,l])=>`<button data-av="${key}" data-v="${k}" aria-pressed="${AV[key]===k}">${ava({...AV,[key]:k})}${l}</button>`).join('')}</div>`;
+ const opt=(key,list)=>`<div class="avgrid">${list.map(([k,l])=>bloqueado(key,k)&&AV[key]!==k?`<button class="lock" disabled aria-label="${l}: se gana en ${PLACE[PREMIOS[key][k][0]][PREMIOS[key][k][1]]}">${ava({...AV,[key]:k})}<span class="candado">${PX(['.kkk.','k...k','k...k','kkkkk','kyyyk','kykyk','kyyyk','kkkkk'],{k:'#2b1a0a',y:'#f2b705'},'cand')}</span><small>${PLACE[PREMIOS[key][k][0]][PREMIOS[key][k][1]]}</small></button>`:`<button data-av="${key}" data-v="${k}" aria-pressed="${AV[key]===k}">${ava({...AV,[key]:k})}${l}</button>`).join('')}</div>`;
  const sw=(key,list,lab)=>`<div class="lbl" style="margin:0">${lab}</div><div class="sw">${list.map((c,i)=>`<button data-av="${key}" data-v="${i}" data-num style="background:${c}" aria-pressed="${AV[key]===i}" aria-label="${lab} ${i+1}"></button>`).join('')}</div>`;
  const swk=(key,list,lab)=>`<div class="lbl" style="margin:0">${lab}</div><div class="sw">${list.map(([k,l,_,c])=>`<button data-av="${key}" data-v="${k}" style="background:${c}" aria-pressed="${AV[key]===k}" aria-label="${lab}: ${l}"></button>`).join('')}</div>`;
  const tit=t=>`<div class="lbl" style="margin:4px 0 0">${t}</div>`;
@@ -460,13 +464,13 @@ function award(pct){
 function showPts(){$('#exPts').innerHTML=`${COIN.replace('<svg','<svg width="20" height="20"')}${fmtN(DB.pts)}${COMBO>=2?`<span class="combo">x${COMBO>=3?3:2}</span>`:''}`}
 function finishLevel(){
  const avg=Math.round(SCORES.reduce((a,b)=>a+(b||0),0)/SET.n),st=starsFor(avg),{k,i}=SET.lvl,key=lvKey(k,i),prev=DB.lv[key]||0;
- const cayo=k==='r'&&i===4&&st&&!prev,rollo=st&&i===LEVELS[k].length-1;if(st>prev)DB.lv[key]=st;save();
+ const gano=st&&!prev?premioDe(k,i):null,cayo=k==='r'&&i===4&&st&&!prev,rollo=st&&i===LEVELS[k].length-1;if(st>prev)DB.lv[key]=st;save();
  const next=LEVELS[k][i+1];
  $('#vDone').innerHTML=`<div class="top"><button class="ghost" data-home>‹ Mapa</button><h2>${esc(SET.name)}</h2></div>
   <div class="done card">${cayo?`<div class="cae"><div class="cruz">${CRUZ}</div><div class="yo">${ava()}</div><div class="fardo">${CARGA}</div></div><b class="cayo">¡La carga cayó!</b>`:''}<div class="bigstars">${[1,2,3].map(n=>`<span class="${st>=n?'on':''}" style="animation-delay:${n*.25}s">${SEAL(n,st>=n)}</span>`).join('')}</div>
   <b>${avg}%</b><span style="font-size:20px;font-weight:800">${st?(i===LEVELS[k].length-1?(k==='r'?'¡Venciste al Gigante Desesperación!':'¡Entraste a la Ciudad Celestial!'):st===3?'¡Perfecto, tres sellos!':`¡Llegaste a ${PLACE[SET.lvl.k][SET.lvl.i]}!`):'Casi: necesitás 60 % para pasar'}</span>
   <span class="mut">${esc(LEVELS[k][i].t)} · ganaste ${fmtN(RUN)} puntos${st>prev&&prev?' · mejoraste tu marca':''}</span>
-  ${st?`<blockquote class="small"><p>“${esc(TEACH[k][i][2])}”</p><cite>${esc(TEACH[k][i][3])}</cite></blockquote>`:''}${rollo?`<button class="pri" data-rollo="${k}">Recibir el rollo del peregrino</button>`:''}${st&&next?`<button class="pri" id="lvNext">Seguir el camino: ${esc(PLACE[k][i+1])}</button>`:''}<button id="lvAgain">${st?'Repetir para más sellos':'Intentar de nuevo'}</button></div>`;
+  ${gano?`<div class="premio"><div class="yo">${ava({...(DB.ava||{}),[gano.key]:gano.v})}</div><div><b>¡Ganaste: ${esc(gano.nom)}!</b><button class="pri" data-ponerse="${gano.key}:${gano.v}">Ponérmelo</button></div></div>`:''}${st?`<blockquote class="small"><p>“${esc(TEACH[k][i][2])}”</p><cite>${esc(TEACH[k][i][3])}</cite></blockquote>`:''}${rollo?`<button class="pri" data-rollo="${k}">Recibir el rollo del peregrino</button>`:''}${st&&next?`<button class="pri" id="lvNext">Seguir el camino: ${esc(PLACE[k][i+1])}</button>`:''}<button id="lvAgain">${st?'Repetir para más sellos':'Intentar de nuevo'}</button></div>`;
  view('vDone');if(st>=2)setTimeout(()=>confetti(60),300);if(st)setTimeout(()=>sfx('festejo'),200);
 }
 
@@ -550,10 +554,11 @@ document.addEventListener('click',e=>{
  if(b.id==='lvNext'){const {k,i}=SET.lvl;renderIntro(k,i+1);return}
  if(b.id==='lvAgain'){const {k,i}=SET.lvl;startLevel(k,i);return}
  if(b.id==='toAva'){AV=null;AT='g';renderAva();view('vAva');return}
+ if(d.ponerse){const [kk,vv]=d.ponerse.split(':');DB.ava={...(DB.ava||{}),[kk]:vv};save();b.textContent='¡Listo!';b.disabled=true;AV=null;return}
  if(d.av){AV.name=$('#avName').value;AV[d.av]=d.num!==undefined?+d.v:d.v;renderAva();return}
  if(d.gen){AV.name=$('#avName').value;if(genOf(AV)!==d.gen)AV={...AV,...GDEF[d.gen]};AV.g=d.gen;AT='h';renderAva();return}
  if(d.at){AV.name=$('#avName').value;AT=d.at;renderAva();return}
- if(b.id==='avRnd'){const P=L=>L[rnd(L.length)][0];const g=genOf(AV);AV={...AV,g,name:$('#avName').value,h:P(HAIR_G[g]),hc:rnd(HCOL.length),s:rnd(SKIN.length),oj:P(EYES),a:P(ACC_G[g]),ro:P(ROPA_G[g]),pa:P(PANT_G[g]),sh:rnd(TCOL.length),ob:P(OBJ),c:rnd(PAL.length)};renderAva();return}
+ if(b.id==='avRnd'){const P=(L,key)=>{const ok=L.filter(o=>!key||!bloqueado(key,o[0]));return ok[rnd(ok.length)][0]};const g=genOf(AV);AV={...AV,g,name:$('#avName').value,h:P(HAIR_G[g]),hc:rnd(HCOL.length),s:rnd(SKIN.length),oj:P(EYES),a:P(ACC_G[g],'a'),ro:P(ROPA_G[g],'ro'),pa:P(PANT_G[g]),sh:rnd(TCOL.length),ob:P(OBJ,'ob'),c:rnd(PAL.length)};renderAva();return}
  if(b.id==='avSave'){const {name,...av}=AV;DB.ava=av;DB.name=$('#avName').value.trim();save();home();return}
  if(d.start){const o={...DEF[d.start],...(DB.opt[d.start]||{})};start(o);return}
  if(b.id==='goSet'){const L=readLink();start(L,L);return}
