@@ -249,7 +249,7 @@ blockquote cite{color:#a8231a!important}
   <div class="me" id="me"></div>
   <div id="sentBox"></div>
   <button class="goon" id="goOn"></button>
-  <div class="seg2" role="tablist"><button data-map="r">Rítmico</button><button data-map="m">Melódico</button></div>
+  <div class="seg2" role="tablist"><button data-map="r">Rítmico</button><button data-map="m">Melódico</button><button data-map="b">Ensayo</button></div>
   <p class="mut" id="mapIntro" style="margin:8px 2px 0;font-size:14px"></p>
   <div class="map" id="map"></div>
   <h3 class="sec">Práctica libre</h3>
@@ -473,6 +473,15 @@ h1,h2,.brand,.lvl .tx b,.intro h1,.node,.pri,.seg2 button,.goon b,.cartela b,.mo
 .premio{display:flex;gap:14px;align-items:center;background:#fff8e0;border:3px solid #2b1a0a;padding:10px;text-align:left}
 .premio .yo svg{width:72px;height:96px;display:block;border:2px solid #2b1a0a}
 .premio b{display:block;font-size:20px;margin-bottom:8px}
+.seg2{grid-template-columns:1fr 1fr 1fr!important}
+.dg{display:grid;grid-template-columns:72px repeat(8,1fr);gap:3px;align-items:center;margin:4px 0 10px}
+.dg.d16{grid-template-columns:62px repeat(16,1fr);gap:1px}
+.dh{font-size:11px;font-weight:800;text-align:center;color:#6b5236}
+.dr{display:flex;align-items:center;gap:3px;font-size:11px}.dr svg{width:18px;height:18px;flex:none}.dr b{font-weight:800}
+.dc{aspect-ratio:1;min-height:0!important;padding:0!important;border:2px solid #2b1a0a!important;border-radius:0!important;background:#f6e6bd!important;display:grid;place-items:center;box-shadow:none!important}
+.d16 .dc{border-width:1px!important}.dc.beat{border-left-width:4px!important}.d16 .dc.beat{border-left-width:3px!important}
+.dc.on{background:#f2b705!important}.dc svg{width:72%;height:72%}
+.dc.ok{background:#7ed4a6!important}.dc.bad{background:#f0938a!important}.dc.miss{background:#f6e6bd!important;outline:2px dashed #d2334a;outline-offset:-4px}.dc.miss svg{opacity:.45}
 </style>
 </body>
 </html>
