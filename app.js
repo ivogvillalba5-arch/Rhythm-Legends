@@ -410,7 +410,7 @@ const SKIN=[null,'#C98E63','#9C6644','#6B4430'];
 const SKINV=['#F0C8A0','#C98E63','#9C6644','#6B4430'];
 const TCOL=[null];
 const TCOLV=['#c9b28a','#2F55E4','#E23D5B','#2F8F6B','#F2B705','#8E5BD6','#3A3A44'];
-const EYES=[['marron','Marrón',null,'#5a3a22']];
+const EYES=[['marron','Marrón',null,'#5a3a22'],['celeste','Celeste','#4a8fd0','#4a8fd0'],['verde','Verde','#3f9a4a','#3f9a4a'],['negro','Negro','#2a2228','#2a2228']];
 const OBJ=[['palillos','Palillos'],['guitarra','Guitarra'],['bajo','Bajo'],['micro','Micrófono'],['flauta','Flauta'],['violin','Violín'],['libro','Libro'],['rollo','Rollo'],['baston','Bastón'],['farol','Farol'],['llave','Llave'],['nada','Nada']];
 const GEN=[['m','Varón'],['f','Mujer']];
 const HAIR_G={m:[['puntas','En puntas'],['corto','Corto'],['rulos','Rulos'],['peinado','Peinado al costado'],['rapado','Rapado'],['nada','Pelado']],f:[['largo','Largo'],['melena','Melena'],['colita','Colita'],['trenzas','Trenzas'],['rodete','Rodete'],['rulosl','Rulos largos']]};
@@ -433,7 +433,8 @@ function pjDraw(a){
  const L=['b_'+bot,'t_'+top,'h_'+a.h];if(a.a&&a.a!=='nada')L.push('x_'+a.a);if(a.ob&&a.ob!=='nada')L.push('o_'+a.ob);
  const lum=(r,g,b)=>r*.299+g*.587+b*.114;
  const rec=(buf,cl,want,target)=>{if(!target)return;const v=[];for(let i=0;i<W*H;i++)if(cl[i]===want&&buf[i*4+3])v.push(lum(buf[i*4],buf[i*4+1],buf[i*4+2]));if(!v.length)return;v.sort((p,q)=>p-q);const ref=v[Math.floor(v.length*.6)]||1;
-  const t=hex2(target);for(let i=0;i<W*H;i++){if(cl[i]!==want||!buf[i*4+3])continue;const r=lum(buf[i*4],buf[i*4+1],buf[i*4+2])/ref;for(let k=0;k<3;k++)buf[i*4+k]=r<=1?t[k]*r:t[k]+(255-t[k])*Math.min(1,r-1)*.35}};
+  const hl=new Set();if(want===4){for(let i=0;i<W*H;i++)if(cl[i]===4&&buf[i*4+3]&&lum(buf[i*4],buf[i*4+1],buf[i*4+2])>170)hl.add(i);for(const side of [0,1]){const P=[];for(let i=0;i<W*H;i++)if(cl[i]===4&&buf[i*4+3]&&((i%W)>=28)===!!side)P.push([i,lum(buf[i*4],buf[i*4+1],buf[i*4+2])]);if(!P.length)continue;const ls=P.map(p=>p[1]).sort((p,q)=>p-q),th=ls[Math.floor(ls.length*.5)];const D=P.filter(p=>p[1]<=th).map(p=>p[0]);const y0=Math.min(...D.map(i=>(i/W)|0));const row=D.filter(i=>((i/W)|0)===y0+1);const pick=(row.length?row:D).reduce((m,i)=>(i%W)>(m%W)?i:m);hl.add(pick);buf.set([246,242,236],pick*4)}}
+  const t=hex2(target);for(let i=0;i<W*H;i++){if(cl[i]!==want||!buf[i*4+3])continue;if(want===4&&hl.has(i))continue;const r=lum(buf[i*4],buf[i*4+1],buf[i*4+2])/ref;for(let k=0;k<3;k++)buf[i*4+k]=r<=1?t[k]*r:t[k]+(255-t[k])*Math.min(1,r-1)*.35}};
  let hand=null;
  const px=(x,y,c)=>{if(x<0||y<0||x>=W||y>=H)return;const t=hex2(c),i=(y*W+x)*4;out[i]=t[0];out[i+1]=t[1];out[i+2]=t[2];out[i+3]=255;cls[y*W+x]=0};
  if(a.carga){const cx=28,cy=41,rx=19,ry=15;for(let y=cy-ry-1;y<=cy+ry+1;y++)for(let x=cx-rx-1;x<=cx+rx+1;x++){const d=((x-cx)/rx)**2+((y-cy)/ry)**2;if(d>1.08)continue;
@@ -443,7 +444,7 @@ function pjDraw(a){
  let clip=-1;if(a.a==='gorra'||a.a==='sombrero'){const p=PJ.idx['x_'+a.a];let t=H,b=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(P.data[((p[1]+y)*AW+p[0]+x)*4+3]){t=Math.min(t,y);b=Math.max(b,y)}clip=Math.round(t+(b-t)*.6)}
  for(const n of L){const p=PJ.idx[n];if(!p)continue;const buf=new Uint8ClampedArray(W*H*4),cl=new Uint8Array(W*H);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const s=((p[1]+y)*AW+p[0]+x)*4,d=(y*W+x)*4;buf[d]=P.data[s];buf[d+1]=P.data[s+1];buf[d+2]=P.data[s+2];buf[d+3]=P.data[s+3];cl[y*W+x]=Math.round(M.data[s]/40)}
-  if(n[0]==='h'){for(let i=0;i<clip*W;i++)if(cl[i]!==1)buf[i*4+3]=0;if(clip>0)for(let k=0;k<3;k++)for(let y=1;y<Math.min(H-1,clip+12);y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(!buf[i*4+3])continue;let c=0;for(const d of [1,-1,W,-W])if(buf[(i+d)*4+3])c++;if(c<2)buf[i*4+3]=0}rec(buf,cl,2,HCOL[a.hc]);rec(buf,cl,4,(EYES.find(e=>e[0]===a.oj)||EYES[0])[2])}
+  if(n[0]==='h'){for(let i=0;i<W*H;i++)if(cl[i]===4){const x=i%W,y=(i/W)|0;if(y<27||y>33||x<19||x>35)cl[i]=1}for(let i=0;i<clip*W;i++)if(cl[i]!==1)buf[i*4+3]=0;if(clip>0)for(let k=0;k<3;k++)for(let y=1;y<Math.min(H-1,clip+12);y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(!buf[i*4+3])continue;let c=0;for(const d of [1,-1,W,-W])if(buf[(i+d)*4+3])c++;if(c<2)buf[i*4+3]=0}rec(buf,cl,2,HCOL[a.hc]);rec(buf,cl,4,(EYES.find(e=>e[0]===a.oj)||EYES[0])[2])}
   if(n[0]==='t'&&!['chaleco','capa','rayada'].includes(a.ro))rec(buf,cl,3,TCOL[a.sh]);
   for(let i=0;i<W*H;i++)if(buf[i*4+3]>0){out.set(buf.subarray(i*4,i*4+4),i*4);cls[i]=cl[i]}
   if(n[0]==='t'){hand={buf,cl};if(a.carga)for(const [x0,dx] of [[21,-1],[34,1]])for(let k=0;k<12;k++){const x=x0+Math.round(dx*k/5),y=43+k;px(x,y,'#3a2210');px(x-dx,y,'#7a4a24')}}}
