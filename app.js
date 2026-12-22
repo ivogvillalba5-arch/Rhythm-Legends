@@ -353,8 +353,8 @@ const PJ={W:56,H:84,idx:{"h_puntas":[0,0],"h_corto":[56,0],"h_rulos":[112,0],"h_
  im1.onload=done;im2.onload=done;im1.src='pixel/pj.png';im2.src='pixel/pjm.png'})();
 const HCOL=[null];
 const HCOLV=['#6b4423','#1E1A1A','#D9B060','#B5512A','#B8BCC4','#3B5BDB'];
-const SKIN=[null];
-const SKINV=['#F6D9C2','#F0C8A0','#C98E63','#9C6644','#6B4430'];
+const SKIN=[null,'#C98E63','#9C6644','#6B4430'];
+const SKINV=['#F0C8A0','#C98E63','#9C6644','#6B4430'];
 const TCOL=[null];
 const TCOLV=['#c9b28a','#2F55E4','#E23D5B','#2F8F6B','#F2B705','#8E5BD6','#3A3A44'];
 const EYES=[['marron','Marrón',null,'#5a3a22']];
@@ -405,7 +405,7 @@ function renderAva(){
  const swk=(key,list,lab)=>`<div class="lbl" style="margin:0">${lab}</div><div class="sw">${list.map(([k,l,_,c])=>`<button data-av="${key}" data-v="${k}" style="background:${c}" aria-pressed="${AV[key]===k}" aria-label="${lab}: ${l}"></button>`).join('')}</div>`;
  const tit=t=>`<div class="lbl" style="margin:4px 0 0">${t}</div>`;
  const genB=`<div class="gen">${GEN.map(([k,l])=>`<button data-gen="${k}" aria-pressed="${g===k}">${ava({...AV,...(g===k?{}:GDEF[k]),g:k})}<b>${l}</b></button>`).join('')}</div>`;
- const body={g:genB,h:opt('h',HAIR_G[g]),f:'<p class="mut" style="margin:0">Pronto vas a poder elegir el tono de piel y el color de pelo.</p>',
+ const body={g:genB,h:opt('h',HAIR_G[g]),f:sw('s',SKINV,'Tono de piel'),
   ro:tit('Arriba')+opt('ro',ROPA_G[g])+tit('Abajo')+opt('pa',PANT_G[g]),
   a:opt('a',ACC_G[g]),ob:opt('ob',OBJ),col:sw('c',PAL,'Fondo')}[AT];
  $('#vAva').innerHTML=`<div class="top"><button class="ghost" data-home>‹ Volver</button><h2>Tu muñequito</h2></div>
