@@ -400,11 +400,14 @@ const INS=[['bat','Batería'],['baj','Bajo'],['gui','Guitarra'],['tec','Teclado'
 function hex2(c){return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16))}
 function mix(c,t,a){const A=hex2(c),B=hex2(t);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*a).toString(16).padStart(2,'0')).join('')}
 /* personajes: piezas pixel art (de las hojas de Ivo) que se combinan por capas en un canvas 56x84 */
-const PJ={W:56,H:84,idx:{"h_puntas":[0,0],"h_corto":[56,0],"h_rulos":[112,0],"h_peinado":[168,0],"h_rapado":[224,0],"h_nada":[280,0],"h_largo":[336,0],"h_melena":[392,0],"h_colita":[0,84],"h_trenzas":[56,84],"h_rodete":[112,84],"h_rulosl":[168,84],"t_lisa":[224,84],"t_lisaf":[280,84],"t_rayas":[336,84],"t_campera":[392,84],"t_buzo":[0,168],"t_chaleco":[56,168],"t_capa":[112,168],"t_vestido":[168,168],"b_jean":[224,168],"b_jeanf":[280,168],"b_pantalon":[336,168],"b_short":[392,168],"b_pollera":[0,252],"x_anteojos":[56,252],"x_auris":[112,252],"x_gorra":[168,252],"x_sombrero":[224,252],"x_corona":[280,252],"x_barba":[336,252],"x_mono":[392,252],"x_vincha":[0,336],"o_palillos":[56,336],"o_guitarra":[112,336],"o_bajo":[168,336],"o_micro":[224,336],"o_flauta":[280,336],"o_violin":[336,336],"o_libro":[392,336],"o_rollo":[0,420],"o_baston":[56,420],"o_farol":[112,420],"o_llave":[168,420]},ready:false,px:null,mk:null,cache:{}};
+const PJ={W:56,H:84,idx:{"h_puntas": [0, 0], "h_corto": [56, 0], "h_rulos": [112, 0], "h_peinado": [168, 0], "h_rapado": [224, 0], "h_nada": [280, 0], "h_largo": [336, 0], "h_melena": [392, 0], "h_colita": [0, 84], "h_trenzas": [56, 84], "h_rodete": [112, 84], "h_rulosl": [168, 84], "t_lisa": [224, 84], "t_lisaf": [280, 84], "t_rayas": [336, 84], "t_campera": [392, 84], "t_buzo": [0, 168], "t_chaleco": [56, 168], "t_capa": [112, 168], "t_vestido": [168, 168], "b_jean": [224, 168], "b_jeanf": [280, 168], "b_pantalon": [336, 168], "b_short": [392, 168], "b_pollera": [0, 252], "x_anteojos": [56, 252], "x_auris": [112, 252], "x_gorra": [168, 252], "x_sombrero": [224, 252], "x_corona": [280, 252], "x_barba": [336, 252], "x_mono": [392, 252], "x_vincha": [0, 336], "o_palillos": [56, 336], "o_guitarra": [112, 336], "o_bajo": [168, 336], "o_micro": [224, 336], "o_flauta": [280, 336], "o_violin": [336, 336], "o_libro": [392, 336], "o_rollo": [0, 420], "o_baston": [56, 420], "o_farol": [112, 420], "o_llave": [168, 420], "h_puntas~negro": [0, 504], "h_corto~negro": [56, 504], "h_rulos~negro": [112, 504], "h_peinado~negro": [168, 504], "h_rapado~negro": [224, 504], "h_puntas~rubio": [280, 504], "h_corto~rubio": [336, 504], "h_rulos~rubio": [392, 504], "h_peinado~rubio": [0, 588], "h_rapado~rubio": [56, 588], "h_puntas~pelirrojo": [112, 588], "h_corto~pelirrojo": [168, 588], "h_rulos~pelirrojo": [224, 588], "h_peinado~pelirrojo": [280, 588], "h_rapado~pelirrojo": [336, 588], "h_largo~negro": [392, 588], "h_melena~negro": [0, 672], "h_colita~negro": [56, 672], "h_trenzas~negro": [112, 672], "h_rodete~negro": [168, 672], "h_rulosl~negro": [224, 672], "h_largo~rubio": [280, 672], "h_melena~rubio": [336, 672], "h_colita~rubio": [392, 672], "h_trenzas~rubio": [0, 756], "h_rodete~rubio": [56, 756], "h_rulosl~rubio": [112, 756], "h_largo~pelirrojo": [168, 756], "h_melena~pelirrojo": [224, 756], "h_colita~pelirrojo": [280, 756], "h_trenzas~pelirrojo": [336, 756], "h_rodete~pelirrojo": [392, 756], "h_rulosl~pelirrojo": [0, 840], "t_rayas~azul": [56, 840], "t_campera~azul": [112, 840], "t_buzo~azul": [168, 840], "t_vestido~azul": [224, 840], "t_rayas~verde": [280, 840], "t_campera~verde": [336, 840], "t_buzo~verde": [392, 840], "t_vestido~verde": [0, 924], "t_rayas~bordo": [56, 924], "t_campera~bordo": [112, 924], "t_buzo~bordo": [168, 924], "t_vestido~bordo": [224, 924], "b_jean~gris": [280, 924], "b_pantalon~gris": [336, 924], "b_short~gris": [392, 924], "b_pollera~gris": [0, 1008], "b_jeanf~gris": [56, 1008], "b_jean~beige": [112, 1008], "b_pantalon~beige": [168, 1008], "b_short~beige": [224, 1008], "b_pollera~beige": [280, 1008], "b_jeanf~beige": [336, 1008], "b_jean~marron": [392, 1008], "b_pantalon~marron": [0, 1092], "b_short~marron": [56, 1092], "b_pollera~marron": [112, 1092], "b_jeanf~marron": [168, 1092]},ready:false,px:null,mk:null,cache:{}};
 (function(){let n=0;const im1=new Image(),im2=new Image();const done=()=>{if(++n<2)return;const cv=document.createElement('canvas');cv.width=im1.width;cv.height=im1.height;const c=cv.getContext('2d',{willReadFrequently:true});c.drawImage(im1,0,0);PJ.px=c.getImageData(0,0,cv.width,cv.height);c.clearRect(0,0,cv.width,cv.height);c.drawImage(im2,0,0);PJ.mk=c.getImageData(0,0,cv.width,cv.height);PJ.ready=true;
  try{home()}catch(e){}try{if(!$('#vAva').hidden)renderAva()}catch(e){}};
  im1.onload=done;im2.onload=done;im1.src='pixel/pj.png';im2.src='pixel/pjm.png'})();
 const HCOL=[null];
+const HC=[['','Castaño','#6b4423'],['negro','Negro','#1E1A1A'],['rubio','Rubio','#D9B060'],['pelirrojo','Pelirrojo','#B5512A']];
+const TC=[['','Original','#c9b28a'],['azul','Azul','#2a3a78'],['verde','Verde','#2f5a3a'],['bordo','Bordó','#6e1f33']];
+const PC=[['','Original','#4a6a9c'],['gris','Gris','#3a3c44'],['beige','Beige','#c9b08a'],['marron','Marrón','#5a3a22']];
 const HCOLV=['#6b4423','#1E1A1A','#D9B060','#B5512A','#B8BCC4','#3B5BDB'];
 const SKIN=[null,'#C98E63','#9C6644','#6B4430'];
 const SKINV=['#F0C8A0','#C98E63','#9C6644','#6B4430'];
@@ -419,18 +422,18 @@ const PANT_G={m:[['jean','Jean'],['pantalon','Pantalón'],['short','Short']],f:[
 const ACC_G={m:[['nada','Nada'],['anteojos','Anteojos'],['auris','Auriculares'],['gorra','Gorra'],['sombrero','Sombrero de peregrino'],['barba','Barba'],['corona','Corona']],f:[['nada','Nada'],['anteojos','Anteojos'],['auris','Auriculares'],['gorra','Gorra'],['sombrero','Sombrero de peregrino'],['vincha','Vincha'],['mono','Moño'],['corona','Corona']]};
 const GDEF={m:{h:'puntas',ro:'campera',pa:'jean',a:'nada'},f:{h:'melena',ro:'rayada',pa:'pollera',a:'mono'}};
 const genOf=v=>v&&v.g?v.g:((v&&(['largo','trenzas','rodete','melena','colita','rulosl'].includes(v.h)||v.ro==='vestido'||v.pa==='pollera'))?'f':'m');
-const AVDEF2={g:'m',s:1,h:'puntas',hc:0,oj:'marron',a:'nada',ro:'campera',sh:0,pa:'jean',ob:'palillos',c:0};
+const AVDEF2={g:'m',s:1,h:'puntas',hc:0,oj:'marron',a:'nada',ro:'campera',sh:0,pa:'jean',pc:0,ob:'palillos',c:0};
 const I2O={bat:'palillos',gui:'guitarra',baj:'bajo',tec:'libro',voz:'micro',otr:'flauta'};
 function avNorm(x){const a={...AVDEF2,...(x||{})};if(!(x||{}).ob&&a.i)a.ob=I2O[a.i]||a.ob;const g=a.g=genOf(a);
  if(!HAIR_G[g].some(o=>o[0]===a.h))a.h=GDEF[g].h;
  if(a.ro==='remera'&&a.es==='rayas')a.ro='rayada';if(!ROPA_G[g].some(o=>o[0]===a.ro))a.ro=GDEF[g].ro;
  if(!PANT_G[g].some(o=>o[0]===a.pa))a.pa=GDEF[g].pa;if(!ACC_G[g].some(o=>o[0]===a.a))a.a='nada';
  if(!OBJ.some(o=>o[0]===a.ob))a.ob='palillos';if(!EYES.some(o=>o[0]===a.oj))a.oj='marron';
- a.s=(+a.s||0)%SKIN.length;a.hc=(+a.hc||0)%HCOL.length;a.sh=(+a.sh||0)%TCOL.length;return a}
+ a.s=(+a.s||0)%SKIN.length;a.hc=(+a.hc||0)%HC.length;a.sh=(+a.sh||0)%TC.length;a.pc=(+a.pc||0)%PC.length;return a}
 function pjDraw(a){
  const W=PJ.W,H=PJ.H,out=new Uint8ClampedArray(W*H*4),cls=new Uint8Array(W*H),P=PJ.px,M=PJ.mk,AW=P.width;
  const top={remera:a.g==='f'?'lisaf':'lisa',rayada:'rayas'}[a.ro]||a.ro,bot=(a.pa==='jean'&&a.g==='f')?'jeanf':a.pa;
- const L=['b_'+bot,'t_'+top,'h_'+a.h];if(a.a&&a.a!=='nada')L.push('x_'+a.a);if(a.ob&&a.ob!=='nada')L.push('o_'+a.ob);
+ const vr=(n,c)=>c&&PJ.idx[n+'~'+c]?n+'~'+c:n;const L=[vr('b_'+bot,PC[a.pc][0]),vr('t_'+top,TC[a.sh][0]),vr('h_'+a.h,HC[a.hc][0])];if(a.a&&a.a!=='nada')L.push('x_'+a.a);if(a.ob&&a.ob!=='nada')L.push('o_'+a.ob);
  const lum=(r,g,b)=>r*.299+g*.587+b*.114;
  const rec=(buf,cl,want,target)=>{if(!target)return;const v=[];for(let i=0;i<W*H;i++)if(cl[i]===want&&buf[i*4+3])v.push(lum(buf[i*4],buf[i*4+1],buf[i*4+2]));if(!v.length)return;v.sort((p,q)=>p-q);const ref=v[Math.floor(v.length*.6)]||1;
   const hl=new Set();if(want===4){for(let i=0;i<W*H;i++)if(cl[i]===4&&buf[i*4+3]&&lum(buf[i*4],buf[i*4+1],buf[i*4+2])>170)hl.add(i);for(const side of [0,1]){const P=[];for(let i=0;i<W*H;i++)if(cl[i]===4&&buf[i*4+3]&&((i%W)>=28)===!!side)P.push([i,lum(buf[i*4],buf[i*4+1],buf[i*4+2])]);if(!P.length)continue;const ls=P.map(p=>p[1]).sort((p,q)=>p-q),th=ls[Math.floor(ls.length*.5)];const D=P.filter(p=>p[1]<=th).map(p=>p[0]);const y0=Math.min(...D.map(i=>(i/W)|0));const row=D.filter(i=>((i/W)|0)===y0+1);const pick=(row.length?row:D).reduce((m,i)=>(i%W)>(m%W)?i:m);hl.add(pick);buf.set([246,242,236],pick*4)}}
@@ -455,7 +458,7 @@ function pjDraw(a){
   const bx=7,by=79,r=4.5;for(let y=by-5;y<=by+5;y++)for(let x=bx-5;x<=bx+5;x++){const d=Math.hypot(x-bx,y-by);if(d<=r+.5)px(x,y,d>r-.6?'#1a1a20':(x-bx)+(y-by)<-3?'#8a8f99':(x-bx)+(y-by)<2?'#4a4e58':'#2e3038')}px(bx-2,by-2,'#d8dce4')}
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').putImageData(new ImageData(out,W,H),0,0);return cv.toDataURL()}
 function ava(x,carga){const a=avNorm(x||(typeof DB!=='undefined'&&DB.ava)||{});a.carga=!!carga;a.grillete=a.carga,bg=PAL[(+a.c||0)%PAL.length];
- let img='';if(PJ.ready){const key=JSON.stringify([a.g,a.s,a.h,a.hc,a.oj,a.a,a.ro,a.sh,a.pa,a.ob,!!a.carga,!!a.grillete]);img=PJ.cache[key]||(PJ.cache[key]=pjDraw(a))}
+ let img='';if(PJ.ready){const key=JSON.stringify([a.g,a.s,a.h,a.hc,a.oj,a.a,a.ro,a.sh,a.pa,a.pc,a.ob,!!a.carga,!!a.grillete]);img=PJ.cache[key]||(PJ.cache[key]=pjDraw(a))}
  return `<svg viewBox="0 6 60 80" shape-rendering="crispEdges" role="img" aria-label="Muñequito"><rect y="6" width="60" height="80" fill="${bg}"/><rect y="66" width="60" height="20" fill="#00000022"/>${img?`<image href="${img}" x="2" y="2" width="56" height="84" style="image-rendering:pixelated"/>`:''}</svg>`}
 let AV=null,AT='h';
 const rnd=n=>Math.floor(Math.random()*n);
@@ -467,8 +470,9 @@ function renderAva(){
  const swk=(key,list,lab)=>`<div class="lbl" style="margin:0">${lab}</div><div class="sw">${list.map(([k,l,_,c])=>`<button data-av="${key}" data-v="${k}" style="background:${c}" aria-pressed="${AV[key]===k}" aria-label="${lab}: ${l}"></button>`).join('')}</div>`;
  const tit=t=>`<div class="lbl" style="margin:4px 0 0">${t}</div>`;
  const genB=`<div class="gen">${GEN.map(([k,l])=>`<button data-gen="${k}" aria-pressed="${g===k}">${ava({...AV,...(g===k?{}:GDEF[k]),g:k})}<b>${l}</b></button>`).join('')}</div>`;
- const body={g:genB,h:opt('h',HAIR_G[g]),f:sw('s',SKINV,'Tono de piel'),
-  ro:tit('Arriba')+opt('ro',ROPA_G[g])+tit('Abajo')+opt('pa',PANT_G[g]),
+ const colT=['rayada','campera','buzo','vestido'].includes(AV.ro);
+ const body={g:genB,h:sw('hc',HC.map(c=>c[2]),'Color de pelo')+opt('h',HAIR_G[g]),f:sw('s',SKINV,'Tono de piel')+swk('oj',EYES.map(e=>[e[0],e[1],0,e[3]]),'Color de ojos'),
+  ro:tit('Arriba')+(colT?sw('sh',TC.map(c=>c[2]),'Color'):'')+opt('ro',ROPA_G[g])+tit('Abajo')+sw('pc',PC.map(c=>c[2]),'Color')+opt('pa',PANT_G[g]),
   a:opt('a',ACC_G[g]),ob:opt('ob',OBJ),col:sw('c',PAL,'Fondo')}[AT];
  $('#vAva').innerHTML=`<div class="top"><button class="ghost" data-home>‹ Volver</button><h2>Tu muñequito</h2></div>
   <div class="card" style="display:grid;gap:14px"><div class="avbig">${ava(AV)}</div>
@@ -609,7 +613,7 @@ document.addEventListener('click',e=>{
  if(d.av){AV.name=$('#avName').value;AV[d.av]=d.num!==undefined?+d.v:d.v;renderAva();return}
  if(d.gen){AV.name=$('#avName').value;if(genOf(AV)!==d.gen)AV={...AV,...GDEF[d.gen]};AV.g=d.gen;AT='h';renderAva();return}
  if(d.at){AV.name=$('#avName').value;AT=d.at;renderAva();return}
- if(b.id==='avRnd'){const P=(L,key)=>{const ok=L.filter(o=>!key||!bloqueado(key,o[0]));return ok[rnd(ok.length)][0]};const g=genOf(AV);AV={...AV,g,name:$('#avName').value,h:P(HAIR_G[g]),hc:rnd(HCOL.length),s:rnd(SKIN.length),oj:P(EYES),a:P(ACC_G[g],'a'),ro:P(ROPA_G[g],'ro'),pa:P(PANT_G[g]),sh:rnd(TCOL.length),ob:P(OBJ,'ob'),c:rnd(PAL.length)};renderAva();return}
+ if(b.id==='avRnd'){const P=(L,key)=>{const ok=L.filter(o=>!key||!bloqueado(key,o[0]));return ok[rnd(ok.length)][0]};const g=genOf(AV);AV={...AV,g,name:$('#avName').value,h:P(HAIR_G[g]),hc:rnd(HC.length),sh:rnd(TC.length),pc:rnd(PC.length),s:rnd(SKIN.length),oj:P(EYES),a:P(ACC_G[g],'a'),ro:P(ROPA_G[g],'ro'),pa:P(PANT_G[g]),sh:rnd(TCOL.length),ob:P(OBJ,'ob'),c:rnd(PAL.length)};renderAva();return}
  if(b.id==='avSave'){const {name,...av}=AV;DB.ava=av;DB.name=$('#avName').value.trim();save();home();return}
  if(d.start){const o={...DEF[d.start],...(DB.opt[d.start]||{})};start(o);return}
  if(b.id==='goSet'){const L=readLink();start(L,L);return}
