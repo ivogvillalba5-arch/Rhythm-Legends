@@ -386,7 +386,7 @@ function pjDraw(a){
  for(const n of L){const p=PJ.idx[n];if(!p)continue;const buf=new Uint8ClampedArray(W*H*4),cl=new Uint8Array(W*H);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const s=((p[1]+y)*AW+p[0]+x)*4,d=(y*W+x)*4;buf[d]=P.data[s];buf[d+1]=P.data[s+1];buf[d+2]=P.data[s+2];buf[d+3]=P.data[s+3];cl[y*W+x]=Math.round(M.data[s]/40)}
   if(n[0]==='h'){for(let i=0;i<clip*W;i++)if(cl[i]!==1)buf[i*4+3]=0;if(clip>0)for(let k=0;k<3;k++)for(let y=1;y<Math.min(H-1,clip+12);y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(!buf[i*4+3])continue;let c=0;for(const d of [1,-1,W,-W])if(buf[(i+d)*4+3])c++;if(c<2)buf[i*4+3]=0}rec(buf,cl,2,HCOL[a.hc]);rec(buf,cl,4,(EYES.find(e=>e[0]===a.oj)||EYES[0])[2])}
-  if(n[0]==='t'&&a.ro!=='chaleco'&&a.ro!=='capa')rec(buf,cl,3,TCOL[a.sh]);
+  if(n[0]==='t'&&!['chaleco','capa','rayada'].includes(a.ro))rec(buf,cl,3,TCOL[a.sh]);
   for(let i=0;i<W*H;i++)if(buf[i*4+3]>0){out.set(buf.subarray(i*4,i*4+4),i*4);cls[i]=cl[i]}
   if(n[0]==='t')hand={buf,cl}}
  if(hand&&(a.ob==='guitarra'||a.ob==='bajo'))for(let y=50;y<67;y++)for(let x=34;x<W;x++){const i=y*W+x;if(hand.cl[i]===1&&hand.buf[i*4+3]){out.set(hand.buf.subarray(i*4,i*4+4),i*4);cls[i]=1}}
@@ -406,7 +406,7 @@ function renderAva(){
  const tit=t=>`<div class="lbl" style="margin:4px 0 0">${t}</div>`;
  const genB=`<div class="gen">${GEN.map(([k,l])=>`<button data-gen="${k}" aria-pressed="${g===k}">${ava({...AV,...(g===k?{}:GDEF[k]),g:k})}<b>${l}</b></button>`).join('')}</div>`;
  const body={g:genB,h:opt('h',HAIR_G[g])+sw('hc',HCOLV,'Color de pelo'),f:sw('s',SKINV,'Tono de piel')+swk('oj',EYES,'Color de ojos'),
-  ro:tit('Arriba')+opt('ro',ROPA_G[g])+(AV.ro==='chaleco'||AV.ro==='capa'?'':sw('sh',TCOLV,'Color de arriba'))+tit('Abajo')+opt('pa',PANT_G[g]),
+  ro:tit('Arriba')+opt('ro',ROPA_G[g])+(['chaleco','capa','rayada'].includes(AV.ro)?'':sw('sh',TCOLV,'Color de arriba'))+tit('Abajo')+opt('pa',PANT_G[g]),
   a:opt('a',ACC_G[g]),ob:opt('ob',OBJ),col:sw('c',PAL,'Fondo')}[AT];
  $('#vAva').innerHTML=`<div class="top"><button class="ghost" data-home>‹ Volver</button><h2>Tu muñequito</h2></div>
   <div class="card" style="display:grid;gap:14px"><div class="avbig">${ava(AV)}</div>
