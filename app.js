@@ -381,11 +381,14 @@ function pjDraw(a){
  const lum=(r,g,b)=>r*.299+g*.587+b*.114;
  const rec=(buf,cl,want,target)=>{if(!target)return;const v=[];for(let i=0;i<W*H;i++)if(cl[i]===want&&buf[i*4+3])v.push(lum(buf[i*4],buf[i*4+1],buf[i*4+2]));if(!v.length)return;v.sort((p,q)=>p-q);const ref=v[Math.floor(v.length*.6)]||1;
   const t=hex2(target);for(let i=0;i<W*H;i++){if(cl[i]!==want||!buf[i*4+3])continue;const r=lum(buf[i*4],buf[i*4+1],buf[i*4+2])/ref;for(let k=0;k<3;k++)buf[i*4+k]=r<=1?t[k]*r:t[k]+(255-t[k])*Math.min(1,r-1)*.9}};
+ let hand=null;
  for(const n of L){const p=PJ.idx[n];if(!p)continue;const buf=new Uint8ClampedArray(W*H*4),cl=new Uint8Array(W*H);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const s=((p[1]+y)*AW+p[0]+x)*4,d=(y*W+x)*4;buf[d]=P.data[s];buf[d+1]=P.data[s+1];buf[d+2]=P.data[s+2];buf[d+3]=P.data[s+3];cl[y*W+x]=Math.round(M.data[s]/40)}
   if(n[0]==='h'){rec(buf,cl,2,HCOL[a.hc]);rec(buf,cl,4,(EYES.find(e=>e[0]===a.oj)||EYES[0])[2])}
   if(n[0]==='t')rec(buf,cl,3,TCOL[a.sh]);
-  for(let i=0;i<W*H;i++)if(buf[i*4+3]>0){out.set(buf.subarray(i*4,i*4+4),i*4);cls[i]=cl[i]}}
+  for(let i=0;i<W*H;i++)if(buf[i*4+3]>0){out.set(buf.subarray(i*4,i*4+4),i*4);cls[i]=cl[i]}
+  if(n[0]==='t')hand={buf,cl}}
+ if(hand&&(a.ob==='guitarra'||a.ob==='bajo'))for(let y=50;y<67;y++)for(let x=34;x<W;x++){const i=y*W+x;if(hand.cl[i]===1&&hand.buf[i*4+3]){out.set(hand.buf.subarray(i*4,i*4+4),i*4);cls[i]=1}}
  rec(out,cls,1,SKIN[a.s]);
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').putImageData(new ImageData(out,W,H),0,0);return cv.toDataURL()}
 function ava(x){const a=avNorm(x||(typeof DB!=='undefined'&&DB.ava)||{}),bg=PAL[(+a.c||0)%PAL.length];
