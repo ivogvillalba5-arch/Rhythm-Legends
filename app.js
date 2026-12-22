@@ -592,12 +592,43 @@ function home(){
  const h=DB.hist,td=h.filter(x=>x.d===today()).length,avg=h.length?Math.round(h.slice(-30).reduce((a,b)=>a+b.p,0)/Math.min(30,h.length)):0;
  $('#stats').innerHTML=`<div><b>${h.length}</b><span>ejercicios hechos</span></div><div><b>${h.length?avg+'%':'–'}</b><span>promedio reciente</span></div><div><b>${td}</b><span>hoy</span></div>`;
  view('vHome');
+ if(!$('#tuto').hidden)tuto(TI);else if(!DB.tuto&&!DB.hist.length&&!readLink()&&!readRep())tuto(0);
 }
-function start(o,set){O={...o,figs:[...o.figs]};SET=set||null;IDX=0;SCORES=[];COMBO=0;RUN=0;view('vEx');newEx();showPts()}
+function start(o,set){O={...o,figs:[...o.figs]};SET=set||null;IDX=0;SCORES=[];COMBO=0;RUN=0;view('vEx');newEx();showPts();if(!DB.tips&&!DB.hist.length)setTimeout(()=>tip(0),400)}
+
+
+/* ---------- tutorial ---------- */
+const MED=c=>`<img src="pixel/m_${c}.png" alt="" style="width:44px;height:44px;image-rendering:pixelated">`;
+const TUTO=[
+ ['Bienvenido, peregrino',()=>`<div class="tart">${ava(null,true)}</div><p>Sos un peregrino camino a la Ciudad Celestial, como Cristiano en <i>El progreso del peregrino</i>. En el viaje vas a aprender a escuchar y escribir música.</p><p>Primero armá tu muñequito tocando tu foto en el inicio.</p>`],
+ ['El mapa',()=>`<div class="tart row">${MED('azul')}${MED('violeta')}${MED('rojo')}${MED('oro')}</div><p>Hay dos caminos: el del <b>ritmo</b> y el de la <b>melodía</b>. Cada parada es una etapa con una enseñanza del libro.</p><p>Tocá la etapa que brilla para seguir avanzando.</p>`],
+ ['Cómo se juega',()=>`<ol class="tsteps"><li><b>Escuchá.</b> Tocá el botón amarillo. Primero suena un compás de cuenta.</li><li><b>Escribí</b> lo que oíste: en el ritmo marcás los golpes en la cuadrilla, en la melodía elegís las notas en el teclado.</li><li><b>Corregí.</b> Podés escuchar las veces que quieras antes.</li></ol>`],
+ ['Sellos y premios',()=>`<div class="tseals"><div>${SEAL(1,true)}<b>60 %</b><span>pasás la etapa</span></div><div>${SEAL(2,true)}<b>80 %</b><span>muy bien</span></div><div>${SEAL(3,true)}<b>95 %</b><span>perfecto</span></div></div><p>En algunas etapas también ganás piezas nuevas para tu muñequito: sombrero, capa, bastón, farol…</p>`],
+ ['Las salas de música',()=>`<div class="tart row">${MED('oro')}</div><p>Cuando terminás el camino del ritmo se abre la <b>sala de música</b>: ahí lo aplicás a la batería. Más adelante vas a tener salas para otros instrumentos.</p><p>¡Buen camino!</p>`]];
+let TI=0;
+function tuto(i){TI=i;const [t,f]=TUTO[i],last=i===TUTO.length-1;const el=$('#tuto');el.hidden=false;
+ el.innerHTML=`<div class="tcard card" role="dialog" aria-modal="true" aria-labelledby="tutoT"><small class="tnum">${i+1} de ${TUTO.length}</small><h2 id="tutoT">${t}</h2>${f()}
+ <div class="tdots">${TUTO.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
+ <div class="tnav">${i?'<button id="tPrev">Anterior</button>':'<button id="tSkip">Saltar</button>'}<button class="pri" id="tNext">${last?'¡A jugar!':'Siguiente'}</button></div></div>`;
+ $('#tNext').focus()}
+function tutoEnd(){$('#tuto').hidden=true;$('#tuto').innerHTML='';if(!DB.tuto){DB.tuto=1;save()}}
+const TIPS=[['#exPlay','Tocá acá para escuchar. Primero suena un compás de cuenta.'],['#exInput','Escribí acá lo que escuchaste.'],['#exActs .pri','Cuando termines, tocá acá para corregir.']];
+let TP=-1;
+function tip(i){document.querySelectorAll('.tipon').forEach(e=>e.classList.remove('tipon'));const b=$('#tipb');
+ if(i>=TIPS.length||$('#vEx').hidden){b.hidden=true;TP=-1;DB.tips=1;save();return}
+ TP=i;const t=document.querySelector(TIPS[i][0]);if(!t){tip(i+1);return}
+ t.classList.add('tipon');t.scrollIntoView({block:'center',behavior:'smooth'});
+ b.innerHTML=`<p>${TIPS[i][1]}</p><button class="pri" id="tipOk">${i===TIPS.length-1?'¡Entendido!':'Siguiente'}</button>`;b.hidden=false;
+ setTimeout(()=>{const r=t.getBoundingClientRect(),bh=b.offsetHeight,below=r.bottom+bh+16<innerHeight;b.style.top=(below?r.bottom+10:Math.max(8,r.top-bh-10))+'px';b.classList.toggle('up',!below)},350)}
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.id==='tNext'){if(TI<TUTO.length-1)tuto(TI+1);else tutoEnd();return}
+ if(b.id==='tPrev'){tuto(TI-1);return}
+ if(b.id==='tSkip'){tutoEnd();return}
+ if(b.id==='toTuto'){tuto(0);return}
+ if(b.id==='tipOk'){tip(TP+1);return}
  if(d.home!==undefined){stopPlay();home();return}
  if(d.rollo){renderRollo(d.rollo,b.closest('#vDone')!==null);return}
  if(b.id==='rlSave'){rolloPNG($('#vRollo').dataset.k).then(async bl=>{const f=new File([bl],'rollo-del-peregrino.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Rollo del peregrino'})}catch(e){}}else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=f.name;a.click()}});return}

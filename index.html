@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rhythm Legends</title>
 <meta name="description" content="Rhythm Legends: dictado rítmico y melódico en cuadrilla y partitura, con versiones para mandar a cada alumno.">
-<meta name="theme-color" content="#16213e">
+<meta name="theme-color" content="#2b1a0a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -264,7 +264,7 @@ blockquote cite{color:#a8231a!important}
     </button>
   </div>
   <div class="stats" id="stats"></div>
-  <div class="links"><button class="pri" id="sendProg">Mandar mi progreso al profe</button><button id="toBoard">Soy el profe: tablero y versiones</button></div>
+  <div class="links"><button class="pri" id="sendProg">Mandar mi progreso al profe</button><button id="toTuto">¿Cómo se juega?</button><button id="toBoard">Soy el profe: tablero y versiones</button></div>
 </section>
 
 <style>
@@ -362,6 +362,7 @@ blockquote cite{color:#a8231a!important}
 <section class="view" id="vBoard" hidden></section>
 <section class="view" id="vIntro" hidden></section>
 <section class="view" id="vRollo" hidden></section>
+<div id="tuto" hidden></div><div id="tipb" hidden></div>
 <button id="musBtn" class="musbtn" aria-pressed="true" aria-label="Apagar la música"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 4h2v4H1zM3 3h1v6H3zM4 2h1v8H4zM5 1h1v10H5z" fill="#2b1a0a"/><path class="on" d="M7 4h1v4H7zM9 2h1v1H9zM10 3h1v6h-1zM9 9h1v1H9z" fill="#2b1a0a"/><path class="off" d="M7 3h1v1H7zM8 4h1v1H8zM9 5h1v1H9zM10 6h1v1h-1zM10 3h1v1h-1zM9 4h1v1H9zM8 6h1v1H8zM7 7h1v1H7z" fill="#a8231a"/></svg></button>
 
 </main>
@@ -482,6 +483,26 @@ h1,h2,.brand,.lvl .tx b,.intro h1,.node,.pri,.seg2 button,.goon b,.cartela b,.mo
 .d16 .dc{border-width:1px!important}.dc.beat{border-left-width:4px!important}.d16 .dc.beat{border-left-width:3px!important}
 .dc.on{background:#f2b705!important}.dc svg{width:72%;height:72%}
 .dc.ok{background:#7ed4a6!important}.dc.bad{background:#f0938a!important}.dc.miss{background:#f6e6bd!important;outline:2px dashed #d2334a;outline-offset:-4px}.dc.miss svg{opacity:.45}
+</style>
+<style id="stuto">
+#tuto[hidden],#tipb[hidden]{display:none!important}
+#tuto{position:fixed;inset:0;z-index:30;background:#2b1a0acc;display:grid;place-items:center;padding:16px;overflow:auto}
+#tuto .tcard{max-width:420px;width:100%;display:grid;gap:12px;background:var(--paper)}
+#tuto h2{font-size:22px;margin:0}
+#tuto p{margin:0;line-height:1.45}
+.tnum{color:var(--mut);font-weight:700;font-size:13px}
+.tart{display:grid;place-items:center}.tart svg{width:96px;height:128px}
+.tart.row{display:flex;gap:10px;justify-content:center}
+.tsteps{margin:0;padding-left:22px;display:grid;gap:10px;line-height:1.4}
+.tseals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.tseals div{display:grid;justify-items:center;gap:2px}.tseals .seal{width:48px;height:48px}.tseals span{font-size:13px;color:var(--mut)}
+.tdots{display:flex;gap:6px;justify-content:center}.tdots i{width:8px;height:8px;background:var(--soft);border:2px solid var(--ink)}.tdots i.on{background:var(--acc);width:20px}
+.tnav{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+#tipb{position:fixed;left:12px;right:12px;max-width:420px;margin:auto;z-index:25;background:var(--paper);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:12px 14px;display:grid;gap:10px}
+#tipb::before{content:"";position:absolute;top:-11px;left:40px;border:8px solid transparent;border-bottom-color:var(--ink);border-top:0}
+#tipb.up::before{top:auto;bottom:-11px;border-bottom:0;border-top:8px solid var(--ink)}
+#tipb p{margin:0;font-weight:700}
+.tipon{outline:4px dashed #f2b705;outline-offset:4px;position:relative;z-index:24}
 </style>
 </body>
 </html>
