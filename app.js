@@ -148,16 +148,24 @@ function ac(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if
 function tick(t,acc,D){const c=AC,o=c.createOscillator(),g=c.createGain();o.frequency.value=acc?1760:1180;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(acc?.18:.1,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.04);o.connect(g).connect(D||c.destination);o.start(t);o.stop(t+.05)}
 function hit(t,D){const c=AC,o=c.createOscillator(),g=c.createGain(),o2=c.createOscillator();o.type='triangle';o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(600,t+.08);o2.frequency.value=1800;
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.7,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.12);o.connect(g);o2.connect(g);g.connect(D||c.destination);o.start(t);o2.start(t);o.stop(t+.14);o2.stop(t+.03)}
+function rtone(t,d,D){const c=AC,g=c.createGain(),o=c.createOscillator(),o2=c.createOscillator(),g2=c.createGain();o.type='square';o.frequency.value=440;o2.type='triangle';o2.frequency.value=220;g2.gain.value=.6;
+ const end=t+Math.max(.06,d*.9);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.006);g.gain.exponentialRampToValueAtTime(.1,t+.06);g.gain.setValueAtTime(.1,end-.015);g.gain.exponentialRampToValueAtTime(.0001,end);
+ const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=2400;o.connect(g);o2.connect(g2).connect(g);g.connect(f).connect(D||c.destination);o.start(t);o2.start(t);o.stop(end+.02);o2.stop(end+.02)}
 function tone(t,f,d,D){const c=AC,g=c.createGain(),o=c.createOscillator(),o2=c.createOscillator();o.type='triangle';o.frequency.value=f;o2.frequency.value=f*2;const g2=c.createGain();g2.gain.value=.18;
  const end=t+Math.max(.15,d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.008);g.gain.exponentialRampToValueAtTime(.18,t+.25);g.gain.setValueAtTime(.18,end-.06);g.gain.exponentialRampToValueAtTime(.0001,end+.08);
  o.connect(g);o2.connect(g2).connect(g);g.connect(D||c.destination);o.start(t);o2.start(t);o.stop(end+.1);o2.stop(end+.1)}
+const OCA={buf:null,p:null,fail:false};
+function ocaLoad(){if(OCA.p)return OCA.p;ac();OCA.p=fetch('audio/ocarina_c5.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(d=>{OCA.buf=d}).catch(()=>{OCA.fail=true});return OCA.p}
+function oca(t,d,D){if(!OCA.buf){rtone(t,d,D);return}const s=AC.createBufferSource(),g=AC.createGain();s.buffer=OCA.buf;const end=t+Math.min(OCA.buf.duration-.05,Math.max(.07,d*.92));
+ g.gain.setValueAtTime(.55,t);g.gain.setValueAtTime(.55,end-.02);g.gain.linearRampToValueAtTime(0,end);s.connect(g).connect(D||AC.destination);s.start(t);s.stop(end+.02)}
 let playT=0,OUT=null;
 function stopPlay(){clearTimeout(playT);if(OUT){try{OUT.disconnect()}catch(e){}OUT=null}}
 function playEx(ex,o,onEnd){if(o.k==='b'){playDrum(ex,o,onEnd);return}
+ if(o.k==='r'&&!OCA.buf&&!OCA.fail){ocaLoad().then(()=>playEx(ex,o,onEnd));return}
  ac();stopPlay();const D=OUT=AC.createGain();D.connect(AC.destination);const spb=60/o.bpm,t0=AC.currentTime+.15,cnt=o.ts,tot=(ex.beatsN)*spb;
  for(let i=0;i<cnt;i++)tick(t0+i*spb,i===0,D);
  const s=t0+cnt*spb;
- if(o.k==='r'){for(let i=0;i<ex.beatsN;i++)tick(s+i*spb,i%o.ts===0,D);ex.ev.forEach(e=>{if(!e.r)hit(s+e.t/U*spb,D)})}
+ if(o.k==='r'){for(let i=0;i<ex.beatsN;i++)tick(s+i*spb,i%o.ts===0,D);const end=ex.beatsN*U;ex.ev.forEach((e,i)=>{if(e.r)return;const nx=i+1<ex.ev.length?ex.ev[i+1].t:end;oca(s+e.t/U*spb,(nx-e.t)/U*spb,D)})}
  else{ex.ev.forEach(e=>{if(!e.r)tone(s+e.t/U*spb,freq(e.k),e.d/U*spb*.92,D)})}
  playT=setTimeout(()=>{OUT=null;(onEnd||(()=>{}))()},(cnt*spb+tot+.3)*1000);
 }
