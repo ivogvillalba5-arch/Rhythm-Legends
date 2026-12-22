@@ -344,159 +344,68 @@ const unlocked=(k,i)=>i===0||(DB.lv[lvKey(k,i-1)]||0)>0;
 /* muñequito: cada alumno arma el suyo */
 const PAL=['#4C6FD6','#D9653B','#2F8F6B','#C2477A','#B8862B','#6A5FC9'];
 const INS=[['bat','Batería'],['baj','Bajo'],['gui','Guitarra'],['tec','Teclado'],['voz','Voz'],['otr','Otro']];
-const SKIN=['#F6D2B8','#E8B48F','#C98E63','#9C6644','#6B4430'];
-const HCOL=['#1E1A1A','#5A3A22','#C9A04E','#B5512A','#A7ADB5','#3B5BDB'];
-const SHIRT=['#16213E','#FFFFFF','#F2B705','#E23D5B','#2F8F6B','#8E5BD6'];
-const HAIR=[['corto','Corto'],['rulos','Rulos'],['largo','Largo'],['trenzas','Trenzas'],['rodete','Rodete'],['rapado','Rapado'],['nada','Pelado']];
-const FACE=[['sonrisa','Sonrisa'],['feliz','Feliz'],['guino','Guiño'],['serio','Serio']];
-const ACC=[['nada','Nada'],['anteojos','Anteojos'],['auris','Auriculares'],['gorra','Gorra'],['sombrero','Sombrero de peregrino'],['vincha','Vincha'],['barba','Barba'],['corona','Corona']];
-const K='#16213E';
-function instr(i){
- if(i==='bat')return `<path d="M13 34v6c0 2 5 3.5 11 3.5s11-1.5 11-3.5v-6" fill="${K}"/><ellipse cx="24" cy="34" rx="11" ry="3.5" fill="#fff" stroke="${K}" stroke-width="2"/><path d="M13 25l8 8M35 25l-8 8" stroke="${K}" stroke-width="2.6" stroke-linecap="round"/>`;
- if(i==='baj'||i==='gui')return `<g transform="rotate(-40 24 33)"><rect x="22.6" y="${i==='baj'?10:13}" width="2.8" height="${i==='baj'?22:19}" rx="1" fill="${K}"/><circle cx="24" cy="37" r="${i==='baj'?6.5:7}" fill="${K}"/><circle cx="24" cy="31.5" r="${i==='baj'?4.6:5.2}" fill="${K}"/><circle cx="24" cy="35.5" r="1.7" fill="#fff"/></g>`;
- if(i==='tec')return `<rect x="8" y="31" width="32" height="11" rx="2" fill="#fff" stroke="${K}" stroke-width="2"/><path d="M14 31v11M20 31v11M26 31v11M32 31v11" stroke="${K}" stroke-width="1.6"/><path d="M11.5 31h4v6h-4zM23.5 31h4v6h-4zM29.5 31h4v6h-4z" fill="${K}"/>`;
- if(i==='voz')return `<rect x="29" y="21" width="7" height="11" rx="3.5" fill="${K}"/><path d="M32.5 32v9" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/>`;
- return `<path d="M29 22v13" stroke="${K}" stroke-width="2.4"/><circle cx="26" cy="35.5" r="3.5" fill="${K}"/><path d="M29 22l6 2v4l-6-2" fill="${K}"/>`;}
-const AVDEF={i:'otr',c:0,s:1,h:'corto',hc:0,f:'sonrisa',a:'nada',sh:0};
-/* muñequito pixel 32x32 */
 function hex2(c){return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16))}
 function mix(c,t,a){const A=hex2(c),B=hex2(t);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*a).toString(16).padStart(2,'0')).join('')}
-/* personaje de cuerpo entero, pixel art 48x56 */
-const EYES=[['marron','Marrón','#5a3a22'],['negro','Negro','#1d1208'],['azul','Azul','#2f6fc4'],['verde','Verde','#2f8f5b'],['miel','Miel','#b07a1e'],['gris','Gris','#7f8a96']];
-const ROPA=[['remera','Remera'],['campera','Campera'],['buzo','Buzo'],['chaleco','Chaleco'],['capa','Capa de peregrino'],['vestido','Vestido']];
-const ESTAMPA=[['lisa','Lisa'],['rayas','Rayada'],['lunares','Lunares']];
-const PANT=[['jean','Jean'],['pantalon','Pantalón'],['pollera','Pollera'],['short','Short']];
-const PCOL=['#3b5b8a','#2b2b33','#6b4a2e','#4f6b3a','#8a8f99','#7a2a2a'];
-const ZCOL=['#f2f2f2','#2b1a0a','#a8231a','#2f55e4','#6b4423','#f2b705'];
+/* personajes: piezas pixel art (de las hojas de Ivo) que se combinan por capas en un canvas 56x84 */
+const PJ={W:56,H:84,idx:{"h_puntas":[0,0],"h_corto":[56,0],"h_rulos":[112,0],"h_peinado":[168,0],"h_rapado":[224,0],"h_nada":[280,0],"h_largo":[336,0],"h_melena":[392,0],"h_colita":[0,84],"h_trenzas":[56,84],"h_rodete":[112,84],"h_rulosl":[168,84],"t_lisa":[224,84],"t_lisaf":[280,84],"t_rayas":[336,84],"t_campera":[392,84],"t_buzo":[0,168],"t_chaleco":[56,168],"t_capa":[112,168],"t_vestido":[168,168],"b_jean":[224,168],"b_jeanf":[280,168],"b_pantalon":[336,168],"b_short":[392,168],"b_pollera":[0,252],"x_anteojos":[56,252],"x_auris":[112,252],"x_gorra":[168,252],"x_sombrero":[224,252],"x_corona":[280,252],"x_barba":[336,252],"x_mono":[392,252],"x_vincha":[0,336],"o_palillos":[56,336],"o_guitarra":[112,336],"o_bajo":[168,336],"o_micro":[224,336],"o_flauta":[280,336],"o_violin":[336,336],"o_libro":[392,336],"o_rollo":[0,420],"o_baston":[56,420],"o_farol":[112,420],"o_llave":[168,420]},ready:false,px:null,mk:null,cache:{}};
+(function(){let n=0;const im1=new Image(),im2=new Image();const done=()=>{if(++n<2)return;const cv=document.createElement('canvas');cv.width=im1.width;cv.height=im1.height;const c=cv.getContext('2d',{willReadFrequently:true});c.drawImage(im1,0,0);PJ.px=c.getImageData(0,0,cv.width,cv.height);c.clearRect(0,0,cv.width,cv.height);c.drawImage(im2,0,0);PJ.mk=c.getImageData(0,0,cv.width,cv.height);PJ.ready=true;
+ try{home()}catch(e){}try{if(!$('#vAva').hidden)renderAva()}catch(e){}};
+ im1.onload=done;im2.onload=done;im1.src='pixel/pj.png';im2.src='pixel/pjm.png'})();
+const HCOL=[null,'#1E1A1A','#D9B060','#B5512A','#B8BCC4','#3B5BDB'];
+const HCOLV=['#6b4423','#1E1A1A','#D9B060','#B5512A','#B8BCC4','#3B5BDB'];
+const SKIN=['#F6D9C2',null,'#C98E63','#9C6644','#6B4430'];
+const SKINV=['#F6D9C2','#F0C8A0','#C98E63','#9C6644','#6B4430'];
+const TCOL=[null,'#2F55E4','#E23D5B','#2F8F6B','#F2B705','#8E5BD6','#3A3A44'];
+const TCOLV=['#c9b28a','#2F55E4','#E23D5B','#2F8F6B','#F2B705','#8E5BD6','#3A3A44'];
+const EYES=[['marron','Marrón',null,'#5a3a22'],['negro','Negro','#2a1c14','#1d1208'],['azul','Azul','#3a7ad0','#2f6fc4'],['verde','Verde','#3a9a60','#2f8f5b'],['miel','Miel','#c08a30','#b07a1e'],['gris','Gris','#8a96a4','#7f8a96']];
 const OBJ=[['palillos','Palillos'],['guitarra','Guitarra'],['bajo','Bajo'],['micro','Micrófono'],['flauta','Flauta'],['violin','Violín'],['libro','Libro'],['rollo','Rollo'],['baston','Bastón'],['farol','Farol'],['llave','Llave'],['nada','Nada']];
 const GEN=[['m','Varón'],['f','Mujer']];
-const HAIR_G={m:[['corto','Corto'],['rulos','Rulos'],['peinado','Peinado al costado'],['rapado','Rapado'],['nada','Pelado']],f:[['largo','Largo'],['melena','Melena'],['colita','Colita'],['trenzas','Trenzas'],['rodete','Rodete'],['rulosl','Rulos largos']]};
-const ROPA_G={m:[['remera','Remera'],['campera','Campera'],['buzo','Buzo'],['chaleco','Chaleco'],['capa','Capa de peregrino']],f:[['remera','Remera'],['campera','Campera'],['buzo','Buzo'],['chaleco','Chaleco'],['capa','Capa de peregrino'],['vestido','Vestido']]};
+const HAIR_G={m:[['puntas','En puntas'],['corto','Corto'],['rulos','Rulos'],['peinado','Peinado al costado'],['rapado','Rapado'],['nada','Pelado']],f:[['largo','Largo'],['melena','Melena'],['colita','Colita'],['trenzas','Trenzas'],['rodete','Rodete'],['rulosl','Rulos largos']]};
+const ROPA_G={m:[['remera','Remera'],['rayada','Remera rayada'],['campera','Campera'],['buzo','Buzo'],['chaleco','Chaleco'],['capa','Capa de peregrino']],f:[['remera','Remera'],['rayada','Remera rayada'],['campera','Campera'],['buzo','Buzo'],['chaleco','Chaleco'],['capa','Capa de peregrino'],['vestido','Vestido']]};
 const PANT_G={m:[['jean','Jean'],['pantalon','Pantalón'],['short','Short']],f:[['jean','Jean'],['pantalon','Pantalón'],['pollera','Pollera'],['short','Short']]};
 const ACC_G={m:[['nada','Nada'],['anteojos','Anteojos'],['auris','Auriculares'],['gorra','Gorra'],['sombrero','Sombrero de peregrino'],['barba','Barba'],['corona','Corona']],f:[['nada','Nada'],['anteojos','Anteojos'],['auris','Auriculares'],['gorra','Gorra'],['sombrero','Sombrero de peregrino'],['vincha','Vincha'],['mono','Moño'],['corona','Corona']]};
-const GDEF={m:{h:'corto',ro:'campera',pa:'jean',a:'nada'},f:{h:'largo',ro:'remera',pa:'pollera',a:'mono'}};
+const GDEF={m:{h:'puntas',ro:'campera',pa:'jean',a:'nada'},f:{h:'melena',ro:'rayada',pa:'pollera',a:'mono'}};
 const genOf=v=>v&&v.g?v.g:((v&&(['largo','trenzas','rodete','melena','colita','rulosl'].includes(v.h)||v.ro==='vestido'||v.pa==='pollera'))?'f':'m');
-const AVDEF2={g:'m',s:1,h:'corto',hc:1,oj:'marron',f:'sonrisa',a:'nada',ro:'campera',sh:0,es:'rayas',pa:'jean',pc:0,zc:0,ob:'palillos',c:0};
+const AVDEF2={g:'m',s:1,h:'puntas',hc:0,oj:'marron',a:'nada',ro:'campera',sh:0,pa:'jean',ob:'palillos',c:0};
 const I2O={bat:'palillos',gui:'guitarra',baj:'bajo',tec:'libro',voz:'micro',otr:'flauta'};
-/* personaje 48x64: contornos del color de cada parte, 4 tonos agrupados, luz arriba-izquierda, pies en la misma línea */
-function ava(x){const a={...AVDEF2,...(x||(typeof DB!=='undefined'&&DB.ava)||{})};if(!a.ob||(!(x||{}).ob&&a.i&&!a.ro))a.ob=I2O[a.i]||a.ob;
- const W=48,H=64,G=Array.from({length:H},()=>Array(W).fill(null));
- const put=(x,y,c)=>{if(x>=0&&x<W&&y>=0&&y<H&&c)G[y][x]=c};
- const T=c=>({o:mix(c,'#140a03',.62),dd:mix(c,'#1a0d05',.38),d:mix(c,'#1a0d05',.2),b:c,l:mix(c,'#ffffff',.24)});
- const draw=(m,c,o={})=>{const t=T(c),M=(x,y)=>x>=0&&x<W&&y>=0&&y<H&&!!m(x,y);
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!M(x,y))continue;
-   if(!o.noLine&&(!M(x-1,y)||!M(x+1,y)||!M(x,y-1)||!M(x,y+1))){put(x,y,o.line||t.o);continue}
-   let col=t.b;if(!o.flat){const dr=!M(x+2,y)?1:!M(x+3,y)?2:9,dl=!M(x-2,y)?1:!M(x-3,y)?2:9,dt=!M(x,y-2)?1:!M(x,y-3)?2:9,db=!M(x,y+2)?1:9;
-    if(dr===1&&(db===1||o.deep))col=t.dd;else if(dr<=(o.sw||2))col=t.d;else if(db===1&&o.shB)col=t.d;else if((dl<=1&&dt<=3)||(dt===1&&dl<=4))col=t.l}
-   if(o.pat){const p=o.pat(x,y,t,col);if(p)col=p}put(x,y,col)}};
- const R=(x0,y0,x1,y1)=>(x,y)=>x>=x0&&x<=x1&&y>=y0&&y<=y1;
- const sk=SKIN[a.s%SKIN.length],hc=HCOL[a.hc%HCOL.length],sh=SHIRT[a.sh%SHIRT.length],bg=PAL[a.c%PAL.length],pc=PCOL[a.pc%PCOL.length],zc=ZCOL[a.zc%ZCOL.length];
- const eyeC=(EYES.find(e=>e[0]===a.oj)||EYES[0])[2],ST=T(sk),HT=T(hc),SHT=T(sh),WH='#f4efe4',BR='#6b4423';
- for(let y=0;y<H;y++)for(let x=0;x<W;x++)put(x,y,bg);
- const est=(x,y,t,col)=>a.es==='rayas'?((y%3===0)?(col===t.d||col===t.dd?'#7d1a13':'#b3261c'):null):a.es==='lunares'?(((x+(y%6<3?0:2))%4===0&&y%3===1)?mix(col,'#ffffff',.6):null):null;
- // ---- detrás ----
- const G2=genOf(a);
- if(a.h==='largo'||a.h==='rulosl')draw((x,y)=>(((x-23.5)/12.5)**2+((y-17)/11)**2<=1)||(x>=11&&x<=36&&y>=17&&y<=42&&!((x<13||x>34)&&y>40)),hc,{pat:a.h==='rulosl'?(x,y,t)=>((x*5+y*3)%7===0)?t.dd:(((x*3+y*5)%9===0)?t.l:null):(x,y,t)=>(x%5===2&&y>22&&y<40)?t.d:null});
- if(a.h==='melena')draw((x,y)=>(((x-23.5)/12.5)**2+((y-16)/10)**2<=1)||(x>=11&&x<=36&&y>=16&&y<=29),hc,{pat:(x,y,t)=>(x%4===2&&y>18)?t.d:null});
- if(a.h==='colita')draw((x,y)=>((x-36)/4)**2+((y-24)/10)**2<=1&&y>=14,hc,{pat:(x,y,t)=>(y%3===0)?t.d:null});
- if(a.h==='trenzas')for(const bx of [9,35])draw((x,y)=>x>=bx&&x<=bx+3&&y>=16&&y<=44,hc,{pat:(x,y,t)=>(y%4===0)?t.dd:((y%4===1)?t.l:null)});
- if(a.h==='trenzas'){draw(R(9,45,12,46),'#a8231a',{flat:true});draw(R(35,45,38,46),'#a8231a',{flat:true})}
- if(a.ro==='capa')draw((x,y)=>y>=28&&y<=56&&Math.abs(x-23.5)<=Math.min(16,11+(y-28)*.45),BR,{sw:3,pat:(x,y,t)=>(x%6===0&&y>40)?t.d:null});
- if(a.ro==='buzo')draw((x,y)=>((x-23.5)/9)**2+((y-29)/3.5)**2<=1&&y<=30,sh);
- // ---- piernas y zapatillas (pies en y=61) ----
- if(a.pa==='pollera'){draw((x,y)=>y>=44&&y<=52&&Math.abs(x-23.5)<=10+(y-44)*.55,pc,{pat:(x,y,t)=>(x%5===0&&y>46)?t.d:null});draw(R(17,53,22,57),sk);draw(R(25,53,30,57),sk)}
- else if(a.pa==='short'){draw(R(15,44,23,50),pc);draw(R(24,44,32,50),pc);draw(R(17,51,22,57),sk);draw(R(25,51,30,57),sk)}
- else{const jean=a.pa==='jean';draw(R(15,44,23,57),pc,{pat:(x,y,t)=>jean&&x===17&&y>46?t.l:(y===56?t.d:null)});draw(R(24,44,32,57),pc,{pat:(x,y,t)=>jean&&x===26&&y>46?t.l:(y===56?t.d:null)})}
- for(const [x0,x1] of [[13,23],[24,34]]){draw(R(x0,56,x1,61),zc,{pat:(x,y,t)=>y===60?WH:(y===58&&(x-x0)%3===1&&x<x1-2?WH:null)})}
- // ---- vestido ----
- if(a.ro==='vestido')draw((x,y)=>y>=29&&y<=53&&Math.abs(x-23.5)<=(y<40?10.5:10.5+(y-40)*.5),sh,{pat:est});
- // ---- brazos ----
- const largo=['campera','buzo','capa','chaleco'].includes(a.ro),mC=a.ro==='chaleco'?WH:(a.ro==='capa'?BR:sh);
- for(const [x0,x1,der] of [[9,13,0],[34,38,1]]){
-  if(largo){draw(R(x0,30,x1,43),mC,{pat:(x,y,t)=>(y===42||y===41)?t.d:((y===36&&x===(der?x0+1:x1-1))?t.d:null)})}
-  else{draw(R(x0,30,x1,36),mC,{pat:a.ro==='remera'?est:null});draw(R(x0+1,36,x1-1,43),sk)}
-  draw(R(x0,43,x1,47),sk,{pat:(x,y,t)=>(y===45&&x===(der?x0+1:x1-1))?t.d:null})}
- // ---- torso ----
- if(a.ro!=='vestido'){
-  const base=a.ro==='chaleco'?WH:(a.ro==='campera'?WH:sh);
-  draw(R(14,29,33,44),base,{pat:(a.ro==='capa'||a.ro==='buzo')?null:est});
-  if(a.ro==='campera'){draw(R(14,29,20,44),sh,{sw:1});draw(R(27,29,33,44),sh);
-   draw(R(15,37,18,40),sh,{line:SHT.o,flat:true});draw(R(29,37,32,40),sh,{line:SHT.o,flat:true});
-   for(let y=31;y<=43;y++){put(20,y,SHT.dd);put(27,y,SHT.dd)}draw((x,y)=>y>=29&&y<=32&&((x>=17&&x<=20&&x-17>=y-29)||(x>=27&&x<=30&&30-x>=y-29)),sh,{line:SHT.o})}
-  if(a.ro==='chaleco'){draw((x,y)=>y>=30&&y<=44&&x>=15&&x<=32&&Math.abs(x-23.5)>Math.max(0,(38-y)*.75),sh,{pat:(x,y,t)=>(x%4===0)?t.d:null});for(let y=39;y<=43;y+=2)put(23,y,'#f2b705');draw((x,y)=>y>=29&&y<=31&&((x>=19&&x<=22&&x-19<=y-29+1)||(x>=25&&x<=28&&28-x<=y-29+1)),WH)}
-  if(a.ro==='buzo'){draw(R(17,37,30,42),sh,{line:SHT.o});for(let x=15;x<=32;x++)put(x,43,SHT.d);put(21,31,WH);put(21,32,WH);put(21,33,WH);put(26,31,WH);put(26,32,WH);put(26,33,WH)}
-  if(a.ro==='capa'){draw((x,y)=>y>=27&&y<=35&&Math.abs(x-23.5)<=15-(y-27)*.4&&!(y>=31&&Math.abs(x-23.5)<=5),BR,{pat:(x,y,t)=>(x%5===0)?t.d:null});draw(R(22,32,25,34),'#f2b705')}
-  if(a.ro==='remera')for(let x=19;x<=28;x++)put(x,29,SHT.o);
-  if(['remera','campera','chaleco'].includes(a.ro)){draw(R(14,44,33,45),'#3a2412',{flat:true});draw(R(22,44,25,45),'#c9a26b',{flat:true,line:'#6b4a2e'})}}
- // ---- cuello, orejas, cabeza ----
- draw(R(20,26,27,30),sk,{pat:(x,y,t)=>y>=27?t.d:null});
- draw(R(11,15,14,22),sk,{pat:(x,y,t)=>(x===13&&y>=17&&y<=20)?t.d:null});draw(R(33,15,36,22),sk,{pat:(x,y,t)=>(x===34&&y>=17&&y<=20)?t.dd:null});
- const head=(x,y)=>x>=13&&x<=34&&y>=6&&y<=28&&!((x<16||x>31)&&(y<9||y>25))&&!((x<14||x>33)&&(y<11||y>23))&&!((x<18||x>29)&&y>27);
- draw(head,sk,{sw:1,pat:(x,y,t,col)=>col===t.l?null:col});
- // ---- pelo ----
- let hm=null,HY=['corto','largo','trenzas','rodete','melena','colita','peinado'];
- if(HY.includes(a.h))hm=(x,y)=>(x>=12&&x<=35&&y>=3&&y<=13&&!((x<15||x>32)&&y<5)&&!((x<13||x>34)&&y<8)&&(y<=10||x<=15||x>=32||y<=10+[0,2,3,1,2][x%5]))||((x<=15&&x>=12||x>=32&&x<=35)&&y>=8&&y<=(a.h==='corto'?17:20));
- if(a.h==='rulosl')hm=(x,y)=>[[15,7],[19,4],[24,3],[29,4],[33,7],[12,11],[35,11],[12,16],[35,16],[12,21],[35,21],[18,8],[30,8],[24,7],[21,5],[27,5]].some(([cx,cy])=>(x-cx)**2+(y-cy)**2<=10)&&!(x>15&&x<32&&y>11);
- if(a.h==='rulos')hm=(x,y)=>[[15,7],[19,4],[24,3],[29,4],[33,7],[12,11],[35,11],[12,16],[35,16],[18,8],[30,8],[24,7],[21,5],[27,5]].some(([cx,cy])=>(x-cx)**2+(y-cy)**2<=10)&&!(x>15&&x<32&&y>11&&y<20);
- if(a.h==='rapado')hm=(x,y)=>head(x,y)&&y<=11;
- if(hm){draw(hm,hc,{sw:2,pat:a.h==='rapado'?(x,y)=>(x+y)%2?mix(hc,sk,.45):null:(a.h==='rulos'?(x,y,t)=>((x*5+y*3)%8===0)?t.dd:(((x*3+y*7)%11===0)?t.l:null):(x,y,t)=>(x%5===1&&y>6&&y<11)?t.d:null)});
-  if(a.h!=='rapado'&&a.h!=='rulos')for(const [hx,hy] of [[18,6],[19,6],[20,5],[21,5],[22,5],[19,7]])if(G[hy][hx]&&G[hy][hx]!==HT.o)put(hx,hy,HT.l)}
- if(a.h==='rodete')draw((x,y)=>(x-23.5)**2+(y-2.5)**2<=8,hc);
- if(a.h==='peinado'){for(let y=4;y<=9;y++)put(19,y,HT.o);for(let x=20;x<=31;x++)if(G[4][x]&&G[4][x]!==HT.o)put(x,4,HT.l);draw((x,y)=>x>=20&&x<=33&&y>=2&&y<=5&&!(x>31&&y<4),hc)}
- if(a.h==='colita')draw(R(32,10,35,13),'#a8231a');
- // ---- cara ----
- const eye=(ex,cl)=>{if(cl){put(ex,19,ST.o);put(ex+1,19,ST.o);put(ex-1,18,ST.o);put(ex+2,18,ST.o);return}
-  put(ex,17,'#140a03');put(ex+1,17,'#140a03');put(ex,18,'#140a03');put(ex+1,18,eyeC==='#1d1208'?'#140a03':eyeC);put(ex,19,'#140a03');put(ex+1,19,'#140a03');put(ex+1,17,'#ffffff')};
- eye(18,a.f==='guino');eye(28,false);
- if(G2==='f'){put(17,16,'#140a03');put(30,16,'#140a03');if(a.f!=='guino')put(17,17,'#140a03');put(30,17,'#140a03')}
- const br=hm?HT.o:ST.o;
- if(a.f==='serio'){put(17,15,br);put(18,15,br);put(19,16,br);put(28,16,br);put(29,15,br);put(30,15,br)}else{[17,18,19].forEach(x=>put(x,15,br));[28,29,30].forEach(x=>put(x,15,br))}
- put(24,20,ST.d);put(24,21,ST.d);put(23,22,ST.d);put(24,22,ST.dd);
- const bl=mix(sk,'#e0566a',.4);[[16,21],[17,21],[30,21],[31,21]].forEach(([x,y])=>put(x,y,bl));
- if(a.f==='sonrisa'||a.f==='guino'){put(20,23,ST.o);put(27,23,ST.o);for(let x=21;x<=26;x++)put(x,24,ST.o);put(22,25,ST.d);put(25,25,ST.d)}
- if(a.f==='feliz'){for(let x=20;x<=27;x++)put(x,23,ST.o);for(let x=21;x<=26;x++)put(x,24,WH);put(20,24,ST.o);put(27,24,ST.o);for(let x=21;x<=26;x++)put(x,25,x>=23&&x<=24?'#d9575c':'#8a2a20');for(let x=21;x<=26;x++)put(x,26,ST.o)}
- if(a.f==='serio'){for(let x=21;x<=26;x++)put(x,24,ST.o)}
- if(G2==='f'&&a.f!=='feliz'){const lip=mix(sk,'#c0394a',.55);for(let x=22;x<=25;x++)put(x,25,lip)}
- // ---- accesorios ----
- if(a.a==='anteojos'){for(const g of [16,26]){for(let x=g;x<=g+5;x++){put(x,16,'#140a03');put(x,20,'#140a03')}for(let y=16;y<=20;y++){put(g,y,'#140a03');put(g+5,y,'#140a03')}put(g+1,17,'#dfeaf5')}for(let x=22;x<=25;x++)put(x,17,'#140a03');put(14,17,'#140a03');put(15,17,'#140a03');put(32,17,'#140a03');put(33,17,'#140a03')}
- if(a.a==='barba'){draw((x,y)=>head(x,y)&&y>=21&&!(y>=23&&y<=25&&x>=20&&x<=27)&&!(y<=22&&x>=17&&x<=30),hc,{pat:(x,y,t)=>((x*3+y*5)%7===0)?t.dd:null});for(let x=21;x<=26;x++)put(x,24,ST.o)}
- if(a.a==='auris'){for(let x=12;x<=35;x++){const y=Math.round(2+((x-23.5)/11.5)**2*11);put(x,y,'#2b2b33');put(x,y+1,'#5a5a66')}draw(R(9,13,13,22),'#a8231a');draw(R(34,13,38,22),'#a8231a')}
- if(a.a==='gorra'){const cap=bg==='#C2477A'?'#2F55E4':'#a8231a';draw((x,y)=>x>=12&&x<=35&&y>=1&&y<=11&&!((x<15||x>32)&&y<4),cap);draw(R(28,9,43,12),cap,{sw:1});draw(R(20,2,27,6),WH);put(23,1,'#140a03');put(24,1,'#140a03')}
- if(a.a==='sombrero'){draw((x,y)=>x>=15&&x<=32&&y>=0&&y<=9&&!((x<17||x>30)&&y<2),BR);draw(R(5,9,42,12),BR,{sw:3});draw(R(15,7,32,8),'#f2b705',{flat:true,line:'#a87a00'});draw(R(30,2,33,5),'#f6e7bf')}
- if(a.a==='corona')draw((x,y)=>x>=16&&x<=31&&y>=1&&y<=6&&(y>=4||(x-16)%5===0||(x-16)%5===1&&y>=2),'#f2b705',{pat:(x,y)=>(y===5&&(x===19||x===28))?'#a8231a':((y===5&&x===23)?'#2F55E4':null)});
- if(a.a==='vincha')draw(R(12,10,35,12),'#f2b705');
- if(a.a==='mono'){draw((x,y)=>((x-30)/3.2)**2+((y-6)/2.6)**2<=1,'#d9475a');draw((x,y)=>((x-36)/3.2)**2+((y-6)/2.6)**2<=1,'#d9475a');draw(R(32,5,34,7),'#b3263a')}
- // ---- objeto en la mano derecha (mano en x34..38, y43..47) ----
- const PL={k:'#2b1a0a',w:'#d9b47a',W:'#8a5a2b',V:'#5e3a18',b:'#c0843f',B:'#7a4a1e',g:'#d4d9e0',G:'#8a9099',y:'#f2b705',Y:'#b07f00',r:'#b3261c',R:'#e05544',c:'#f6e7bf',C:'#cdb480',m:'#7a56c4',M:'#4c3485',s:'#ffffff'};
- const OB={palillos:[["........kk",".......kwk","......kwk.",".....kwk..","....kwk...","...kWk....","..kWk.....",".kVk......","kVk.......","kk........"],37,34],
-  guitarra:[["..........kk",".........kWk","........kWk.",".......kWk..","......kWk...",".....kWk....","..kkkWk.....",".kbbbbk.....","kbbsbbbk....","kbbkkbBk....","kbbkkbBk....","kbbbbbBk....",".kbbbBBk....","..kkkkk....."],35,30],
-  bajo:[["...........kk","..........kWk",".........kWk.","........kWk..",".......kWk...","......kWk....",".....kWk.....","..kkkWk......",".kmmmmk......","kmmsmmmk.....","kmmkkmMk.....","kmmkkmMk.....","kmmmmmMk.....",".kmmmMMk.....","..kkkkk......"],34,28],
-  micro:[[".kkkk.","kgsgGk","kgggGk","kGgGGk",".kkkk.","..kk..","..kk..","..kk..","..kk..","..kk.."],36,34],
-  flauta:[["kk........","kwk.......",".kwk......","..kWk.....","...kWk....","....kWk...",".....kWk..","......kWk.",".......kk."],36,38],
-  violin:[[".......kk","......kBk",".....kBk.","...kkBk..","..kbbbk..",".kbsbBk..","kbbkbBk..","kbbbBBk..",".kbBBk...","..kkk...."],35,34],
-  libro:[["kkkkkkk","kRrrrrk","kryyyrk","krrrrrk","krrrrrk","kccccCk","kkkkkkk"],35,41],
-  rollo:[["kkk..kkk","kCkkkkCk","kcccccck","kcrrrcck","kccccCck","kCkkkkCk","kkk..kkk"],35,41],
-  baston:[["kkkk","kwWk","kkWk"].concat(Array(22).fill(".kWk")).concat([".kk."]),36,33],
-  farol:[["..kk..",".kkkk.","kyyyyk","kyssYk","kyyyYk","kYYYYk",".kkkk."],36,46],
-  llave:[[".kkk.","ky.yk","kyyyk",".kyk.",".kyk.",".kyyk",".kyk.",".kyyk",".kk.."],37,44],nada:[[],0,0]};
- const ob=OB[a.ob]||OB.nada;ob[0].forEach((row,j)=>[...row].forEach((c,i)=>{if(c!=='.')put(ob[1]+i,ob[2]+j,PL[c])}));
- if(a.ob!=='nada'){draw(R(34,43,38,47),sk,{pat:(x,y,t)=>(y===45&&x===35)?t.d:null})}
- let r='';for(let y=0;y<H;y++){let x=0;while(x<W){const c=G[y][x];if(!c){x++;continue}let w=1;while(x+w<W&&G[y][x+w]===c)w++;r+=`<rect x="${x}" y="${y}" width="${w}" height="1" fill="${c}"/>`;x+=w}}
- return `<svg viewBox="0 0 48 64" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
-
-
+function avNorm(x){const a={...AVDEF2,...(x||{})};if(!(x||{}).ob&&a.i)a.ob=I2O[a.i]||a.ob;const g=a.g=genOf(a);
+ if(!HAIR_G[g].some(o=>o[0]===a.h))a.h=GDEF[g].h;
+ if(a.ro==='remera'&&a.es==='rayas')a.ro='rayada';if(!ROPA_G[g].some(o=>o[0]===a.ro))a.ro=GDEF[g].ro;
+ if(!PANT_G[g].some(o=>o[0]===a.pa))a.pa=GDEF[g].pa;if(!ACC_G[g].some(o=>o[0]===a.a))a.a='nada';
+ if(!OBJ.some(o=>o[0]===a.ob))a.ob='palillos';if(!EYES.some(o=>o[0]===a.oj))a.oj='marron';
+ a.s=(+a.s||0)%SKIN.length;a.hc=(+a.hc||0)%HCOL.length;a.sh=(+a.sh||0)%TCOL.length;return a}
+function pjDraw(a){
+ const W=PJ.W,H=PJ.H,out=new Uint8ClampedArray(W*H*4),cls=new Uint8Array(W*H),P=PJ.px,M=PJ.mk,AW=P.width;
+ const top={remera:a.g==='f'?'lisaf':'lisa',rayada:'rayas'}[a.ro]||a.ro,bot=(a.pa==='jean'&&a.g==='f')?'jeanf':a.pa;
+ const L=['b_'+bot,'t_'+top,'h_'+a.h];if(a.a&&a.a!=='nada')L.push('x_'+a.a);if(a.ob&&a.ob!=='nada')L.push('o_'+a.ob);
+ const lum=(r,g,b)=>r*.299+g*.587+b*.114;
+ const rec=(buf,cl,want,target)=>{if(!target)return;const v=[];for(let i=0;i<W*H;i++)if(cl[i]===want&&buf[i*4+3])v.push(lum(buf[i*4],buf[i*4+1],buf[i*4+2]));if(!v.length)return;v.sort((p,q)=>p-q);const ref=v[Math.floor(v.length*.6)]||1;
+  const t=hex2(target);for(let i=0;i<W*H;i++){if(cl[i]!==want||!buf[i*4+3])continue;const r=lum(buf[i*4],buf[i*4+1],buf[i*4+2])/ref;for(let k=0;k<3;k++)buf[i*4+k]=r<=1?t[k]*r:t[k]+(255-t[k])*Math.min(1,r-1)*.9}};
+ let hand=null;
+ for(const n of L){const p=PJ.idx[n];if(!p)continue;const buf=new Uint8ClampedArray(W*H*4),cl=new Uint8Array(W*H);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const s=((p[1]+y)*AW+p[0]+x)*4,d=(y*W+x)*4;buf[d]=P.data[s];buf[d+1]=P.data[s+1];buf[d+2]=P.data[s+2];buf[d+3]=P.data[s+3];cl[y*W+x]=Math.round(M.data[s]/40)}
+  if(n[0]==='h'){rec(buf,cl,2,HCOL[a.hc]);rec(buf,cl,4,(EYES.find(e=>e[0]===a.oj)||EYES[0])[2])}
+  if(n[0]==='t')rec(buf,cl,3,TCOL[a.sh]);
+  for(let i=0;i<W*H;i++)if(buf[i*4+3]>0){out.set(buf.subarray(i*4,i*4+4),i*4);cls[i]=cl[i]}
+  if(n[0]==='t')hand={buf,cl}}
+ if(hand&&(a.ob==='guitarra'||a.ob==='bajo'))for(let y=50;y<67;y++)for(let x=34;x<W;x++){const i=y*W+x;if(hand.cl[i]===1&&hand.buf[i*4+3]){out.set(hand.buf.subarray(i*4,i*4+4),i*4);cls[i]=1}}
+ rec(out,cls,1,SKIN[a.s]);
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').putImageData(new ImageData(out,W,H),0,0);return cv.toDataURL()}
+function ava(x){const a=avNorm(x||(typeof DB!=='undefined'&&DB.ava)||{}),bg=PAL[(+a.c||0)%PAL.length];
+ let img='';if(PJ.ready){const key=JSON.stringify([a.g,a.s,a.h,a.hc,a.oj,a.a,a.ro,a.sh,a.pa,a.ob]);img=PJ.cache[key]||(PJ.cache[key]=pjDraw(a))}
+ return `<svg viewBox="0 6 60 80" shape-rendering="crispEdges" role="img" aria-label="Muñequito"><rect y="6" width="60" height="80" fill="${bg}"/><rect y="66" width="60" height="20" fill="#00000022"/>${img?`<image href="${img}" x="2" y="2" width="56" height="84" style="image-rendering:pixelated"/>`:''}</svg>`}
 let AV=null,AT='h';
 const rnd=n=>Math.floor(Math.random()*n);
 function renderAva(){
- if(!AV){AV={...AVDEF2,...(DB.ava||{}),name:DB.name||''};AV.g=genOf(DB.ava||AV);if(DB.ava&&!DB.ava.ro&&DB.ava.i)AV.ob=I2O[DB.ava.i]||AV.ob}
+ if(!AV){AV={...avNorm(DB.ava||{}),name:DB.name||''}}
  const tabs=[['g','Persona'],['h','Pelo'],['f','Cara'],['ro','Ropa'],['a','Extras'],['ob','Objeto'],['col','Fondo']];const g=genOf(AV);
  const opt=(key,list)=>`<div class="avgrid">${list.map(([k,l])=>`<button data-av="${key}" data-v="${k}" aria-pressed="${AV[key]===k}">${ava({...AV,[key]:k})}${l}</button>`).join('')}</div>`;
  const sw=(key,list,lab)=>`<div class="lbl" style="margin:0">${lab}</div><div class="sw">${list.map((c,i)=>`<button data-av="${key}" data-v="${i}" data-num style="background:${c}" aria-pressed="${AV[key]===i}" aria-label="${lab} ${i+1}"></button>`).join('')}</div>`;
- const swk=(key,list,lab)=>`<div class="lbl" style="margin:0">${lab}</div><div class="sw">${list.map(([k,l,c])=>`<button data-av="${key}" data-v="${k}" style="background:${c}" aria-pressed="${AV[key]===k}" aria-label="${lab}: ${l}"></button>`).join('')}</div>`;
+ const swk=(key,list,lab)=>`<div class="lbl" style="margin:0">${lab}</div><div class="sw">${list.map(([k,l,_,c])=>`<button data-av="${key}" data-v="${k}" style="background:${c}" aria-pressed="${AV[key]===k}" aria-label="${lab}: ${l}"></button>`).join('')}</div>`;
  const tit=t=>`<div class="lbl" style="margin:4px 0 0">${t}</div>`;
  const genB=`<div class="gen">${GEN.map(([k,l])=>`<button data-gen="${k}" aria-pressed="${g===k}">${ava({...AV,...(g===k?{}:GDEF[k]),g:k})}<b>${l}</b></button>`).join('')}</div>`;
- const body={g:genB,h:opt('h',HAIR_G[g])+sw('hc',HCOL,'Color de pelo'),f:opt('f',FACE)+swk('oj',EYES,'Color de ojos')+sw('s',SKIN,'Tono de piel'),
-  ro:tit('Arriba')+opt('ro',ROPA_G[g])+sw('sh',SHIRT,'Color')+tit('Estampa')+opt('es',ESTAMPA)+tit('Abajo')+opt('pa',PANT_G[g])+sw('pc',PCOL,'Color de abajo')+sw('zc',ZCOL,'Zapatillas'),
+ const body={g:genB,h:opt('h',HAIR_G[g])+sw('hc',HCOLV,'Color de pelo'),f:sw('s',SKINV,'Tono de piel')+swk('oj',EYES,'Color de ojos'),
+  ro:tit('Arriba')+opt('ro',ROPA_G[g])+sw('sh',TCOLV,'Color de arriba')+tit('Abajo')+opt('pa',PANT_G[g]),
   a:opt('a',ACC_G[g]),ob:opt('ob',OBJ),col:sw('c',PAL,'Fondo')}[AT];
  $('#vAva').innerHTML=`<div class="top"><button class="ghost" data-home>‹ Volver</button><h2>Tu muñequito</h2></div>
   <div class="card" style="display:grid;gap:14px"><div class="avbig">${ava(AV)}</div>
@@ -635,7 +544,7 @@ document.addEventListener('click',e=>{
  if(d.av){AV.name=$('#avName').value;AV[d.av]=d.num!==undefined?+d.v:d.v;renderAva();return}
  if(d.gen){AV.name=$('#avName').value;if(genOf(AV)!==d.gen)AV={...AV,...GDEF[d.gen]};AV.g=d.gen;AT='h';renderAva();return}
  if(d.at){AV.name=$('#avName').value;AT=d.at;renderAva();return}
- if(b.id==='avRnd'){const P=L=>L[rnd(L.length)][0];const g=genOf(AV);AV={...AV,g,name:$('#avName').value,h:P(HAIR_G[g]),hc:rnd(6),f:P(FACE),s:rnd(5),oj:P(EYES),a:P(ACC_G[g]),ro:P(ROPA_G[g]),es:P(ESTAMPA),pa:P(PANT_G[g]),sh:rnd(6),pc:rnd(6),zc:rnd(6),c:rnd(6)};renderAva();return}
+ if(b.id==='avRnd'){const P=L=>L[rnd(L.length)][0];const g=genOf(AV);AV={...AV,g,name:$('#avName').value,h:P(HAIR_G[g]),hc:rnd(HCOL.length),s:rnd(SKIN.length),oj:P(EYES),a:P(ACC_G[g]),ro:P(ROPA_G[g]),pa:P(PANT_G[g]),sh:rnd(TCOL.length),ob:P(OBJ),c:rnd(PAL.length)};renderAva();return}
  if(b.id==='avSave'){const {name,...av}=AV;DB.ava=av;DB.name=$('#avName').value.trim();save();home();return}
  if(d.start){const o={...DEF[d.start],...(DB.opt[d.start]||{})};start(o);return}
  if(b.id==='goSet'){const L=readLink();start(L,L);return}
@@ -679,7 +588,7 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!$(
 $('#artM').innerHTML=[0,1,2,3,4].map(i=>`<line x1="0" x2="300" y1="${12+i*11}" y2="${12+i*11}" stroke="#8a7350" stroke-width="1.5"/>`).join('')+[56,45,39,45,34,28,39,56].map((y,i)=>`<ellipse cx="${30+i*34}" cy="${y}" rx="7.5" ry="5.6" transform="rotate(-20 ${30+i*34} ${y})" fill="#2b1a0a"/><line x1="${37+i*34}" x2="${37+i*34}" y1="${y-2}" y2="${y-30}" stroke="#2b1a0a" stroke-width="2"/>`).join('');
 
 if('serviceWorker' in navigator&&location.protocol==='https:'){const habia=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(habia&&!rl){rl=true;location.reload()}});addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))}
-if(/[?&]test\b/.test(location.search))window.__A={ava,HAIR_G,ROPA_G,PANT_G,ACC_G,EYES,FACE,ESTAMPA,OBJ};
+if(/[?&]test\b/.test(location.search))window.__A={ava,HAIR_G,ROPA_G,PANT_G,ACC_G,EYES,OBJ,PJ};
 if(/[?&]test\b/.test(location.search))window.__T={perfect(){ANS=O.k==='r'?JSON.parse(JSON.stringify(EX.beats)):EX.ev.map(e=>e.r?null:e.k);check()},partial(){if(O.k!=='r')ANS=EX.ev.map((e,i)=>e.r?null:(i<2?e.k:undefined));check()}};
 document.addEventListener('pointerdown',()=>{if(MUS.unlocked)return;MUS.unlocked=true;const w=MUS.want;MUS.src='__';music(w)},{capture:true});
 const mb=$('#musBtn');if(mb){mb.setAttribute('aria-pressed',MUS.on);mb.setAttribute('aria-label',MUS.on?'Apagar la música':'Prender la música')}
