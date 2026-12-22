@@ -351,13 +351,13 @@ const PJ={W:56,H:84,idx:{"h_puntas":[0,0],"h_corto":[56,0],"h_rulos":[112,0],"h_
 (function(){let n=0;const im1=new Image(),im2=new Image();const done=()=>{if(++n<2)return;const cv=document.createElement('canvas');cv.width=im1.width;cv.height=im1.height;const c=cv.getContext('2d',{willReadFrequently:true});c.drawImage(im1,0,0);PJ.px=c.getImageData(0,0,cv.width,cv.height);c.clearRect(0,0,cv.width,cv.height);c.drawImage(im2,0,0);PJ.mk=c.getImageData(0,0,cv.width,cv.height);PJ.ready=true;
  try{home()}catch(e){}try{if(!$('#vAva').hidden)renderAva()}catch(e){}};
  im1.onload=done;im2.onload=done;im1.src='pixel/pj.png';im2.src='pixel/pjm.png'})();
-const HCOL=[null,'#1E1A1A','#D9B060','#B5512A','#B8BCC4','#3B5BDB'];
+const HCOL=[null];
 const HCOLV=['#6b4423','#1E1A1A','#D9B060','#B5512A','#B8BCC4','#3B5BDB'];
-const SKIN=['#F6D9C2',null,'#C98E63','#9C6644','#6B4430'];
+const SKIN=[null];
 const SKINV=['#F6D9C2','#F0C8A0','#C98E63','#9C6644','#6B4430'];
-const TCOL=[null,'#2F55E4','#E23D5B','#2F8F6B','#F2B705','#8E5BD6','#3A3A44'];
+const TCOL=[null];
 const TCOLV=['#c9b28a','#2F55E4','#E23D5B','#2F8F6B','#F2B705','#8E5BD6','#3A3A44'];
-const EYES=[['marron','Marrón',null,'#5a3a22'],['negro','Negro','#2a1c14','#1d1208'],['azul','Azul','#3a7ad0','#2f6fc4'],['verde','Verde','#3a9a60','#2f8f5b'],['miel','Miel','#c08a30','#b07a1e'],['gris','Gris','#8a96a4','#7f8a96']];
+const EYES=[['marron','Marrón',null,'#5a3a22']];
 const OBJ=[['palillos','Palillos'],['guitarra','Guitarra'],['bajo','Bajo'],['micro','Micrófono'],['flauta','Flauta'],['violin','Violín'],['libro','Libro'],['rollo','Rollo'],['baston','Bastón'],['farol','Farol'],['llave','Llave'],['nada','Nada']];
 const GEN=[['m','Varón'],['f','Mujer']];
 const HAIR_G={m:[['puntas','En puntas'],['corto','Corto'],['rulos','Rulos'],['peinado','Peinado al costado'],['rapado','Rapado'],['nada','Pelado']],f:[['largo','Largo'],['melena','Melena'],['colita','Colita'],['trenzas','Trenzas'],['rodete','Rodete'],['rulosl','Rulos largos']]};
@@ -389,7 +389,7 @@ function pjDraw(a){
   if(n[0]==='t'&&!['chaleco','capa','rayada'].includes(a.ro))rec(buf,cl,3,TCOL[a.sh]);
   for(let i=0;i<W*H;i++)if(buf[i*4+3]>0){out.set(buf.subarray(i*4,i*4+4),i*4);cls[i]=cl[i]}
   if(n[0]==='t')hand={buf,cl}}
- if(hand&&(a.ob==='guitarra'||a.ob==='bajo'))for(let y=50;y<67;y++)for(let x=34;x<W;x++){const i=y*W+x;if(hand.cl[i]===1&&hand.buf[i*4+3]){out.set(hand.buf.subarray(i*4,i*4+4),i*4);cls[i]=1}}
+ if(hand&&['guitarra','bajo','micro','flauta'].includes(a.ob))for(let y=50;y<67;y++)for(let x=34;x<W;x++){const i=y*W+x;if(hand.cl[i]===1&&hand.buf[i*4+3]){out.set(hand.buf.subarray(i*4,i*4+4),i*4);cls[i]=1}}
  rec(out,cls,1,SKIN[a.s]);
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').putImageData(new ImageData(out,W,H),0,0);return cv.toDataURL()}
 function ava(x){const a=avNorm(x||(typeof DB!=='undefined'&&DB.ava)||{}),bg=PAL[(+a.c||0)%PAL.length];
@@ -405,8 +405,8 @@ function renderAva(){
  const swk=(key,list,lab)=>`<div class="lbl" style="margin:0">${lab}</div><div class="sw">${list.map(([k,l,_,c])=>`<button data-av="${key}" data-v="${k}" style="background:${c}" aria-pressed="${AV[key]===k}" aria-label="${lab}: ${l}"></button>`).join('')}</div>`;
  const tit=t=>`<div class="lbl" style="margin:4px 0 0">${t}</div>`;
  const genB=`<div class="gen">${GEN.map(([k,l])=>`<button data-gen="${k}" aria-pressed="${g===k}">${ava({...AV,...(g===k?{}:GDEF[k]),g:k})}<b>${l}</b></button>`).join('')}</div>`;
- const body={g:genB,h:opt('h',HAIR_G[g])+sw('hc',HCOLV,'Color de pelo'),f:sw('s',SKINV,'Tono de piel')+swk('oj',EYES,'Color de ojos'),
-  ro:tit('Arriba')+opt('ro',ROPA_G[g])+(['chaleco','capa','rayada'].includes(AV.ro)?'':sw('sh',TCOLV,'Color de arriba'))+tit('Abajo')+opt('pa',PANT_G[g]),
+ const body={g:genB,h:opt('h',HAIR_G[g]),f:'<p class="mut" style="margin:0">Pronto vas a poder elegir el tono de piel y el color de pelo.</p>',
+  ro:tit('Arriba')+opt('ro',ROPA_G[g])+tit('Abajo')+opt('pa',PANT_G[g]),
   a:opt('a',ACC_G[g]),ob:opt('ob',OBJ),col:sw('c',PAL,'Fondo')}[AT];
  $('#vAva').innerHTML=`<div class="top"><button class="ghost" data-home>‹ Volver</button><h2>Tu muñequito</h2></div>
   <div class="card" style="display:grid;gap:14px"><div class="avbig">${ava(AV)}</div>
