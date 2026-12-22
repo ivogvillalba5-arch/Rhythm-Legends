@@ -382,18 +382,26 @@ function pjDraw(a){
  const rec=(buf,cl,want,target)=>{if(!target)return;const v=[];for(let i=0;i<W*H;i++)if(cl[i]===want&&buf[i*4+3])v.push(lum(buf[i*4],buf[i*4+1],buf[i*4+2]));if(!v.length)return;v.sort((p,q)=>p-q);const ref=v[Math.floor(v.length*.6)]||1;
   const t=hex2(target);for(let i=0;i<W*H;i++){if(cl[i]!==want||!buf[i*4+3])continue;const r=lum(buf[i*4],buf[i*4+1],buf[i*4+2])/ref;for(let k=0;k<3;k++)buf[i*4+k]=r<=1?t[k]*r:t[k]+(255-t[k])*Math.min(1,r-1)*.35}};
  let hand=null;
+ const px=(x,y,c)=>{if(x<0||y<0||x>=W||y>=H)return;const t=hex2(c),i=(y*W+x)*4;out[i]=t[0];out[i+1]=t[1];out[i+2]=t[2];out[i+3]=255;cls[y*W+x]=0};
+ if(a.carga){const cx=28,cy=41,rx=19,ry=15;for(let y=cy-ry-1;y<=cy+ry+1;y++)for(let x=cx-rx-1;x<=cx+rx+1;x++){const d=((x-cx)/rx)**2+((y-cy)/ry)**2;if(d>1.08)continue;
+   const q=(x-cx)+(y-cy)*1.3;let c=d>.86?'#2b1a0a':(q<-12?'#c08850':q<4?'#9a6634':q<16?'#7a4a24':'#5c3418');
+   if(d<=.86&&(x*3+y*5)%11===0)c='#6a3e1c';px(x,y,c)}
+  for(let x=cx-3;x<=cx+3;x++){px(x,cy-ry-2,'#2b1a0a');px(x,cy-ry-1,'#d8b878')}px(cx-1,cy-ry-3,'#d8b878');px(cx+1,cy-ry-3,'#d8b878');px(cx-2,cy-ry-4,'#2b1a0a');px(cx+2,cy-ry-4,'#2b1a0a')}
  let clip=-1;if(a.a==='gorra'||a.a==='sombrero'){const p=PJ.idx['x_'+a.a];let t=H,b=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(P.data[((p[1]+y)*AW+p[0]+x)*4+3]){t=Math.min(t,y);b=Math.max(b,y)}clip=Math.round(t+(b-t)*.6)}
  for(const n of L){const p=PJ.idx[n];if(!p)continue;const buf=new Uint8ClampedArray(W*H*4),cl=new Uint8Array(W*H);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const s=((p[1]+y)*AW+p[0]+x)*4,d=(y*W+x)*4;buf[d]=P.data[s];buf[d+1]=P.data[s+1];buf[d+2]=P.data[s+2];buf[d+3]=P.data[s+3];cl[y*W+x]=Math.round(M.data[s]/40)}
   if(n[0]==='h'){for(let i=0;i<clip*W;i++)if(cl[i]!==1)buf[i*4+3]=0;if(clip>0)for(let k=0;k<3;k++)for(let y=1;y<Math.min(H-1,clip+12);y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(!buf[i*4+3])continue;let c=0;for(const d of [1,-1,W,-W])if(buf[(i+d)*4+3])c++;if(c<2)buf[i*4+3]=0}rec(buf,cl,2,HCOL[a.hc]);rec(buf,cl,4,(EYES.find(e=>e[0]===a.oj)||EYES[0])[2])}
   if(n[0]==='t'&&!['chaleco','capa','rayada'].includes(a.ro))rec(buf,cl,3,TCOL[a.sh]);
   for(let i=0;i<W*H;i++)if(buf[i*4+3]>0){out.set(buf.subarray(i*4,i*4+4),i*4);cls[i]=cl[i]}
-  if(n[0]==='t')hand={buf,cl}}
+  if(n[0]==='t'){hand={buf,cl};if(a.carga)for(const [x0,dx] of [[21,-1],[34,1]])for(let k=0;k<12;k++){const x=x0+Math.round(dx*k/5),y=43+k;px(x,y,'#3a2210');px(x-dx,y,'#7a4a24')}}}
  if(hand&&['guitarra','bajo','micro','flauta'].includes(a.ob))for(let y=50;y<67;y++)for(let x=34;x<W;x++){const i=y*W+x;if(hand.cl[i]===1&&hand.buf[i*4+3]){out.set(hand.buf.subarray(i*4,i*4+4),i*4);cls[i]=1}}
  rec(out,cls,1,SKIN[a.s]);
+ if(a.carga&&a.grillete){for(let x=17;x<=24;x++){px(x,73,'#2b2b33');px(x,74,'#9aa0aa');px(x,75,'#5a5e68')}
+  const lk=[[15,75],[13,76],[11,77],[9,78]];for(const [x,y] of lk){px(x,y,'#5a5e68');px(x+1,y,'#9aa0aa');px(x,y-1,'#2b2b33')}
+  const bx=7,by=79,r=4.5;for(let y=by-5;y<=by+5;y++)for(let x=bx-5;x<=bx+5;x++){const d=Math.hypot(x-bx,y-by);if(d<=r+.5)px(x,y,d>r-.6?'#1a1a20':(x-bx)+(y-by)<-3?'#8a8f99':(x-bx)+(y-by)<2?'#4a4e58':'#2e3038')}px(bx-2,by-2,'#d8dce4')}
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').putImageData(new ImageData(out,W,H),0,0);return cv.toDataURL()}
-function ava(x){const a=avNorm(x||(typeof DB!=='undefined'&&DB.ava)||{}),bg=PAL[(+a.c||0)%PAL.length];
- let img='';if(PJ.ready){const key=JSON.stringify([a.g,a.s,a.h,a.hc,a.oj,a.a,a.ro,a.sh,a.pa,a.ob]);img=PJ.cache[key]||(PJ.cache[key]=pjDraw(a))}
+function ava(x,carga){const a=avNorm(x||(typeof DB!=='undefined'&&DB.ava)||{});a.carga=!!carga;a.grillete=a.carga,bg=PAL[(+a.c||0)%PAL.length];
+ let img='';if(PJ.ready){const key=JSON.stringify([a.g,a.s,a.h,a.hc,a.oj,a.a,a.ro,a.sh,a.pa,a.ob,!!a.carga,!!a.grillete]);img=PJ.cache[key]||(PJ.cache[key]=pjDraw(a))}
  return `<svg viewBox="0 6 60 80" shape-rendering="crispEdges" role="img" aria-label="Muñequito"><rect y="6" width="60" height="80" fill="${bg}"/><rect y="66" width="60" height="20" fill="#00000022"/>${img?`<image href="${img}" x="2" y="2" width="56" height="84" style="image-rendering:pixelated"/>`:''}</svg>`}
 let AV=null,AT='h';
 const rnd=n=>Math.floor(Math.random()*n);
@@ -521,7 +529,7 @@ function home(){
  const L=readLink();
  const RP=readRep();
  $('#sentBox').innerHTML=RP?homeRep(RP):L?`<div class="sent"><small>Te mandaron una versión${L.for?' para '+esc(L.for):''}</small><b>${esc(L.name||'Práctica')}</b><span>${L.n} ejercicios de dictado ${L.k==='r'?'rítmico':'melódico'} · ${L.ts}/4${L.k==='m'?' · clave de '+(L.c==='f'?'fa':'sol'):''}${DB.sets[L.id]?' · tu último resultado: '+DB.sets[L.id].avg+'%':''}</span><button class="pri" id="goSet">${DB.sets[L.id]?'Hacerla de nuevo':'Empezar'}</button></div>`:'';
- const nm=DB.name;$('#me').innerHTML=`<button class="avb" id="toAva" aria-label="Cambiar mi muñequito">${ava()}${conCarga()?CARGA:''}</button><div><h1>${nm?'Hola, '+esc(nm):'¡Bienvenido!'}</h1><div class="pills"><span class="pill">${COIN}${fmtN(DB.pts)} puntos</span><span class="pill">${FIRE}${DB.sd===today()||DB.sn?(DB.sn||0):0} ${(DB.sn||0)===1?'día':'días'} de racha</span></div></div>`;
+ const nm=DB.name;$('#me').innerHTML=`<button class="avb" id="toAva" aria-label="Cambiar mi muñequito">${ava(null,conCarga())}</button><div><h1>${nm?'Hola, '+esc(nm):'¡Bienvenido!'}</h1><div class="pills"><span class="pill">${COIN}${fmtN(DB.pts)} puntos</span><span class="pill">${FIRE}${DB.sd===today()||DB.sn?(DB.sn||0):0} ${(DB.sn||0)===1?'día':'días'} de racha</span></div></div>`;
  renderMap();
  const h=DB.hist,td=h.filter(x=>x.d===today()).length,avg=h.length?Math.round(h.slice(-30).reduce((a,b)=>a+b.p,0)/Math.min(30,h.length)):0;
  $('#stats').innerHTML=`<div><b>${h.length}</b><span>ejercicios hechos</span></div><div><b>${h.length?avg+'%':'–'}</b><span>promedio reciente</span></div><div><b>${td}</b><span>hoy</span></div>`;
