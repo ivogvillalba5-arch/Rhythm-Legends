@@ -264,7 +264,7 @@ blockquote cite{color:#a8231a!important}
     </button>
   </div>
   <div class="stats" id="stats"></div>
-  <div class="links"><button class="pri" id="sendProg">Mandar mi progreso al profe</button><button id="toTuto">¿Cómo se juega?</button><button id="toBoard">Soy el profe: tablero y versiones</button></div>
+  <div class="links"><button class="pri" id="toCode">Entrar con código</button><button id="sendProg">Mandar mi progreso al profe</button><button id="toTuto">¿Cómo se juega?</button><button id="toBoard">Soy el profe: tablero y versiones</button></div>
 </section>
 
 <style>
@@ -362,6 +362,7 @@ blockquote cite{color:#a8231a!important}
 <section class="view" id="vBoard" hidden></section>
 <section class="view" id="vIntro" hidden></section>
 <section class="view" id="vRollo" hidden></section>
+<section class="view" id="vCode" hidden></section>
 <div id="tuto" hidden></div><div id="tipb" hidden></div>
 <button id="musBtn" class="musbtn" aria-pressed="true" aria-label="Apagar la música"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 4h2v4H1zM3 3h1v6H3zM4 2h1v8H4zM5 1h1v10H5z" fill="#2b1a0a"/><path class="on" d="M7 4h1v4H7zM9 2h1v1H9zM10 3h1v6h-1zM9 9h1v1H9z" fill="#2b1a0a"/><path class="off" d="M7 3h1v1H7zM8 4h1v1H8zM9 5h1v1H9zM10 6h1v1h-1zM10 3h1v1h-1zM9 4h1v1H9zM8 6h1v1H8zM7 7h1v1H7z" fill="#a8231a"/></svg></button>
 
@@ -503,6 +504,30 @@ h1,h2,.brand,.lvl .tx b,.intro h1,.node,.pri,.seg2 button,.goon b,.cartela b,.mo
 #tipb.up::before{top:auto;bottom:-11px;border-bottom:0;border-top:8px solid var(--ink)}
 #tipb p{margin:0;font-weight:700}
 .tipon{outline:4px dashed #f2b705;outline-offset:4px;position:relative;z-index:24}
+</style>
+<style id="snube">
+.nk{display:grid;gap:14px;max-width:440px;margin:auto}
+.nk h1{font-family:'Jersey 10',monospace;font-size:34px;margin:0;line-height:1;text-align:center}
+.nk .sub{color:#5a4128;margin:0;text-align:center}
+.ntag{justify-self:center;background:#2b1a0a;color:#f2b705;font:700 11px Figtree;padding:3px 8px;letter-spacing:.04em}
+.nbox{background:#fbf3dc;border:3px solid #2b1a0a;padding:12px;display:grid;gap:10px}.nbox p{margin:0;color:#5a4128}
+.codein{font:34px 'Jersey 10',monospace;letter-spacing:.45em;text-align:center;text-transform:uppercase;border:3px solid #2b1a0a;padding:10px 0 10px .45em;background:#fff;width:100%}
+.nerr{color:var(--bad);font-weight:700;margin:0;min-height:1em}
+.lnk{background:none!important;border:0!important;box-shadow:none!important;color:#5a4128;text-decoration:underline;font-weight:600}
+.chips3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.chips3 div{background:#fbf3dc;border:3px solid #2b1a0a;padding:8px;text-align:center}.chips3 b{display:block;font:30px 'Jersey 10',monospace}.chips3 span{font:600 12px Figtree;color:#5a4128}
+.nsec{font:800 13px Figtree;color:#5a4128;letter-spacing:.06em;text-transform:uppercase;margin:16px 0 8px}
+.ncard{margin-bottom:12px}.ncard .kid{margin-bottom:0}
+.nwarn{color:var(--bad);font-weight:700;margin:6px 2px 0}
+.nmore{margin:6px 2px 0}.nmore summary{cursor:pointer;color:#5a4128;font-weight:600}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;align-items:center}
+.codesm{font:26px 'Jersey 10',monospace;letter-spacing:.2em}
+.codebig{font:44px 'Jersey 10',monospace;letter-spacing:.35em;text-align:center;background:#fff;border:3px solid #2b1a0a;padding:6px 0 6px .35em}
+.ncode,.nadd,.nlog,.nfig{display:grid;gap:10px;margin-bottom:12px}
+.nadd input,.nlog input{border:3px solid #2b1a0a;padding:12px;font:600 16px Figtree;background:#fff;width:100%}
+.row2 .btn,a.btn{display:grid;place-items:center;text-align:center;min-height:50px;padding:4px 8px;border:3px solid #2b1a0a!important;background:#fff!important;color:#2b1a0a;font:800 15px Figtree;text-decoration:none;box-shadow:3px 3px 0 #2b1a0a!important}
+.fig{display:grid;grid-template-columns:minmax(0,1.2fr) 1fr 44px;gap:8px;align-items:center;font:600 14px Figtree}
+.fbar{height:14px;background:#efe0b8;border:2px solid #2b1a0a}.fbar i{display:block;height:100%}
 </style>
 </body>
 </html>

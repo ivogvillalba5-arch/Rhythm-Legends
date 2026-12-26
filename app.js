@@ -241,7 +241,7 @@ function playBass(ex,o,onEnd){if((!BAJO.buf&&!BAJO.fail)||!KIT.ready){Promise.al
 /* ---------- guardado ---------- */
 const LS='dictado_v1';let DB;try{DB=JSON.parse(localStorage.getItem(LS))||{}}catch(e){DB={}}
 DB.hist=DB.hist||[];DB.sets=DB.sets||{};DB.opt=DB.opt||{};
-const save=()=>{try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){}};
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){}if(typeof nubeSync==='function')nubeSync()};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 
 /* ---------- links de versiones ---------- */
@@ -433,7 +433,7 @@ function mix(c,t,a){const A=hex2(c),B=hex2(t);return '#'+A.map((v,i)=>Math.round
 /* personajes: piezas pixel art (de las hojas de Ivo) que se combinan por capas en un canvas 56x84 */
 const PJ={W:56,H:84,idx:{"h_puntas": [0, 0], "h_corto": [56, 0], "h_rulos": [112, 0], "h_peinado": [168, 0], "h_rapado": [224, 0], "h_nada": [280, 0], "h_largo": [336, 0], "h_melena": [392, 0], "h_colita": [0, 84], "h_trenzas": [56, 84], "h_rodete": [112, 84], "h_rulosl": [168, 84], "t_lisa": [224, 84], "t_lisaf": [280, 84], "t_rayas": [336, 84], "t_campera": [392, 84], "t_buzo": [0, 168], "t_chaleco": [56, 168], "t_capa": [112, 168], "t_vestido": [168, 168], "b_jean": [224, 168], "b_jeanf": [280, 168], "b_pantalon": [336, 168], "b_short": [392, 168], "b_pollera": [0, 252], "x_anteojos": [56, 252], "x_auris": [112, 252], "x_gorra": [168, 252], "x_sombrero": [224, 252], "x_corona": [280, 252], "x_barba": [336, 252], "x_mono": [392, 252], "x_vincha": [0, 336], "o_palillos": [56, 336], "o_guitarra": [112, 336], "o_bajo": [168, 336], "o_micro": [224, 336], "o_flauta": [280, 336], "o_violin": [336, 336], "o_libro": [392, 336], "o_rollo": [0, 420], "o_baston": [56, 420], "o_farol": [112, 420], "o_llave": [168, 420], "h_puntas~negro": [0, 504], "h_corto~negro": [56, 504], "h_rulos~negro": [112, 504], "h_peinado~negro": [168, 504], "h_rapado~negro": [224, 504], "h_puntas~rubio": [280, 504], "h_corto~rubio": [336, 504], "h_rulos~rubio": [392, 504], "h_peinado~rubio": [0, 588], "h_rapado~rubio": [56, 588], "h_puntas~pelirrojo": [112, 588], "h_corto~pelirrojo": [168, 588], "h_rulos~pelirrojo": [224, 588], "h_peinado~pelirrojo": [280, 588], "h_rapado~pelirrojo": [336, 588], "h_largo~negro": [392, 588], "h_melena~negro": [0, 672], "h_colita~negro": [56, 672], "h_trenzas~negro": [112, 672], "h_rodete~negro": [168, 672], "h_rulosl~negro": [224, 672], "h_largo~rubio": [280, 672], "h_melena~rubio": [336, 672], "h_colita~rubio": [392, 672], "h_trenzas~rubio": [0, 756], "h_rodete~rubio": [56, 756], "h_rulosl~rubio": [112, 756], "h_largo~pelirrojo": [168, 756], "h_melena~pelirrojo": [224, 756], "h_colita~pelirrojo": [280, 756], "h_trenzas~pelirrojo": [336, 756], "h_rodete~pelirrojo": [392, 756], "h_rulosl~pelirrojo": [0, 840], "t_rayas~azul": [56, 840], "t_campera~azul": [112, 840], "t_buzo~azul": [168, 840], "t_vestido~azul": [224, 840], "t_rayas~verde": [280, 840], "t_campera~verde": [336, 840], "t_buzo~verde": [392, 840], "t_vestido~verde": [0, 924], "t_rayas~bordo": [56, 924], "t_campera~bordo": [112, 924], "t_buzo~bordo": [168, 924], "t_vestido~bordo": [224, 924], "b_jean~gris": [280, 924], "b_pantalon~gris": [336, 924], "b_short~gris": [392, 924], "b_pollera~gris": [0, 1008], "b_jeanf~gris": [56, 1008], "b_jean~beige": [112, 1008], "b_pantalon~beige": [168, 1008], "b_short~beige": [224, 1008], "b_pollera~beige": [280, 1008], "b_jeanf~beige": [336, 1008], "b_jean~marron": [392, 1008], "b_pantalon~marron": [0, 1092], "b_short~marron": [56, 1092], "b_pollera~marron": [112, 1092], "b_jeanf~marron": [168, 1092]},ready:false,px:null,mk:null,cache:{}};
 (function(){let n=0;const im1=new Image(),im2=new Image();const done=()=>{if(++n<2)return;const cv=document.createElement('canvas');cv.width=im1.width;cv.height=im1.height;const c=cv.getContext('2d',{willReadFrequently:true});c.drawImage(im1,0,0);PJ.px=c.getImageData(0,0,cv.width,cv.height);c.clearRect(0,0,cv.width,cv.height);c.drawImage(im2,0,0);PJ.mk=c.getImageData(0,0,cv.width,cv.height);PJ.ready=true;
- try{home()}catch(e){}try{if(!$('#vAva').hidden)renderAva()}catch(e){}};
+ try{if(!$('#vHome').hidden)home();else if(!$('#vBoard').hidden)renderBoard()}catch(e){}try{if(!$('#vAva').hidden)renderAva()}catch(e){}};
  im1.onload=done;im2.onload=done;im1.src='pixel/pj.png';im2.src='pixel/pjm.png'})();
 const HCOL=[null];
 const HC=[['','Castaño','#6b4423'],['negro','Negro','#1E1A1A'],['rubio','Rubio','#D9B060'],['pelirrojo','Pelirrojo','#B5512A']];
@@ -576,11 +576,95 @@ function repCard(r,full){const R=progOf(r.lv,'r'),M=progOf(r.lv,'m');
  </div>`}
 function renderBoard(){const L=Object.entries(DB.board).sort((a,b)=>b[1].t-a[1].t);
  $('#vBoard').innerHTML=`<div class="top"><button class="ghost" data-home>‹ Volver</button><h2>Tablero del profe</h2></div>
- <div class="row" style="margin-bottom:14px"><button class="pri" id="toMake">Armar una versión</button></div>
+ <div id="cloudB"><div class="card"><span class="mut">Cargando…</span></div></div>
+ <div class="row" style="margin:14px 0"><button class="pri" id="toMake">Armar una versión</button></div>
+ <h3 class="nsec">Alumnos que te mandaron su link</h3>
  ${L.length?L.map(([k,r])=>repCard(r)).join(''):`<div class="card empty"><b>Todavía no hay alumnos</b><span class="mut">Pediles que toquen “Mandar mi progreso al profe” en el inicio y te pasen el link. Al abrirlo, lo guardás acá.</span></div>`}`;
- const last=$('#vBoard').querySelectorAll('.kid');last.forEach((c,i)=>{if(!c.querySelector('.rm'))c.insertAdjacentHTML('beforeend',`<button class="ghost rm" data-rm="${esc(L[i][0])}">Sacar del tablero</button>`)})}
+ renderCloud();const last=$('#vBoard').querySelectorAll('#vBoard > .kid');last.forEach((c,i)=>{if(!c.querySelector('.rm'))c.insertAdjacentHTML('beforeend',`<button class="ghost rm" data-rm="${esc(L[i][0])}">Sacar del tablero</button>`)})}
 function homeRep(r){return `<div class="sent"><small>Te mandaron el progreso de un alumno</small>${repCard(r,true)}<button class="pri" id="saveRep">Guardar en mi tablero</button></div>`}
 
+
+
+/* ===================== NUBE (Supabase) ===================== */
+const SB_URL='https://ofpzqqdihoxsywsoonhv.supabase.co',SB_KEY='sb_publishable_cV0AWBE7Fq5TklzKQlIJVw_xw8w4wLV';
+const APP_URL=location.origin+location.pathname;
+let SBp=null;
+function sb(){if(SBp)return SBp;SBp=new Promise((ok,no)=>{const mk=()=>ok(window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}}));
+ if(window.supabase){mk();return}const t=document.createElement('script');t.src='lib/supabase.js';t.onload=mk;t.onerror=()=>{SBp=null;no(new Error('sin conexión'))};document.head.appendChild(t)});return SBp}
+const nubeDatos=()=>{const d={...DB};delete d.board;delete d.nube;return d};
+let NT=0;
+function nubeSync(now){if(!DB.nube)return;clearTimeout(NT);NT=setTimeout(async()=>{try{const c=await sb();const {error}=await c.rpc('guardar_progreso',{p_datos:nubeDatos()});if(error)throw error;DB.nube.ok=Date.now();try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){}}catch(e){}},now?50:3000)}
+addEventListener('online',()=>nubeSync(true));
+function ptsOf(d){return (d&&d.pts)||0}
+async function entrarCodigo(code){const c=await sb();let {data:{session}}=await c.auth.getSession();
+ if(!session||!session.user.is_anonymous){if(session)await c.auth.signOut();const r=await c.auth.signInAnonymously();if(r.error)throw r.error}
+ const {data,error}=await c.rpc('entrar_con_codigo',{p_codigo:code});if(error)throw error;if(!data)return null;
+ const sv=data.datos;let msg='Tu progreso de este celu quedó guardado.';
+ if(sv&&Object.keys(sv).length&&ptsOf(sv)>=ptsOf(DB)){const keep={board:DB.board,tuto:DB.tuto,tips:DB.tips};DB=Object.assign({},sv,keep);normDB();msg='Recuperamos tu progreso guardado.'}
+ DB.nube={apodo:data.apodo,ok:0};save();nubeSync(true);return {apodo:data.apodo,msg}}
+function normDB(){DB.lv=DB.lv||{};DB.hist=DB.hist||[];DB.sets=DB.sets||{};DB.board=DB.board||{};DB.pts=DB.pts||0}
+function renderCode(err){const n=DB.nube;
+ $('#vCode').innerHTML=`<div class="top"><button class="ghost" data-home>‹ Volver</button><h2>Tu cuenta</h2></div><div class="nk">
+ ${n?`<span class="ntag">ALUMNO</span><h1>Hola, ${esc(n.apodo)}</h1><p class="sub">Tu progreso se guarda solo en la nube.${n.ok?' Última vez: '+ago(n.ok)+'.':''}</p>
+  <div class="nbox"><b>Tu progreso no se pierde</b><p>• Tus etapas, tu muñequito y tus premios quedan guardados aunque cambies de celu.</p><p>• En otro celu, entrá con el mismo código.</p></div>
+  <button id="codeOut">Salir de esta cuenta en este celu</button>`
+ :`<span class="ntag">ALUMNO</span><h1>Entrá a tu camino</h1><p class="sub">Escribí el código que te dio el profe. No hace falta mail ni contraseña.</p>
+  <div class="nbox"><input id="codeIn" class="codein" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" aria-label="Código de 6 caracteres" placeholder="······">
+  <p class="nerr" role="alert">${err?esc(err):''}</p><button class="pri" id="codeGo">Entrar</button></div>
+  <div class="nbox"><b>Tu progreso no se pierde</b><p>• Tus etapas, tu muñequito y tus premios quedan guardados aunque cambies de celu.</p><p>• El profe puede ayudarte justo en lo que más te cuesta.</p></div>
+  <button class="lnk" data-home>Jugar sin cuenta (el progreso queda solo en este celu)</button>`}</div>`;
+ view('vCode');const i=$('#codeIn');if(i){i.addEventListener('input',()=>{i.value=i.value.toUpperCase().replace(/[^A-Z0-9]/g,'')});i.addEventListener('keydown',e=>{if(e.key==='Enter')$('#codeGo').click()})}}
+async function codeGo(){const i=$('#codeIn'),v=(i.value||'').trim().toUpperCase(),b=$('#codeGo');if(v.length!==6){renderCode('El código tiene 6 letras y números.');return}
+ b.disabled=true;b.textContent='Entrando…';
+ try{const r=await entrarCodigo(v);if(!r){renderCode('Ese código no existe. Revisalo con el profe.');return}home();toast(`¡Listo, ${r.apodo}! ${r.msg}`)}
+ catch(e){renderCode(/intentos/i.test(e.message||'')?e.message:'No se pudo conectar. Revisá tu internet y probá de nuevo.')}}
+async function codeOut(){try{const c=await sb();await c.auth.signOut()}catch(e){}delete DB.nube;save();home();toast('Saliste de tu cuenta. Tu progreso sigue en este celu.')}
+
+/* ---- tablero del profe en la nube ---- */
+let PROFE=null,CB={al:[],pr:{}},CBT=0;
+function reportOf(d,apodo,t){d=d||{};const h=d.hist||[],r=h.slice(-30);let sn=0;if(d.sd){const y=new Date();y.setDate(y.getDate()-1);const yd=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();sn=d.sd===today()||d.sd===yd?(d.sn||0):0}
+ return {n:apodo,av:d.ava||null,pts:d.pts||0,sn,lv:d.lv||{},sets:Object.values(d.sets||{}).slice(-12).map(x=>[x.name,x.avg,x.d]),h:h.length,ha:r.length?Math.round(r.reduce((a,b)=>a+b.p,0)/r.length):0,t:t?Date.parse(t):0}}
+const dOf=s=>{const [y,m,dd]=String(s).split('-').map(Number);return new Date(y,m-1,dd)};
+const lvName=v=>{const m=/^L([rmbj])(\d+)$/.exec(v||'');return m&&LEVELS[m[1]]&&LEVELS[m[1]][+m[2]]?LEVELS[m[1]][+m[2]].t:null};
+function aviso(d){d=d||{};const h=d.hist||[];if(!h.length)return 'Todavía no hizo ejercicios';
+ const dias=Math.floor((Date.now()-dOf(h[h.length-1].d))/864e5);if(dias>=4)return `Hace ${dias} días que no practica`;
+ const g={};h.slice(-30).forEach(x=>{const n=lvName(x.v);if(n)(g[n]=g[n]||[]).push(x.p)});let peor=null;
+ Object.entries(g).forEach(([n,a])=>{if(a.length>=2){const m=a.reduce((p,q)=>p+q,0)/a.length;if(m<65&&(!peor||m<peor[1]))peor=[n,m]}});
+ return peor?`Le cuesta: ${peor[0].toLowerCase()}`:''}
+function fallan(){const g={},lim=Date.now()-7*864e5;Object.values(CB.pr).forEach(p=>((p.datos||{}).hist||[]).forEach(x=>{if(dOf(x.d)<lim)return;const n=lvName(x.v);if(n)(g[n]=g[n]||[]).push(x.p)}));
+ return Object.entries(g).map(([n,a])=>[n,Math.round(a.reduce((p,q)=>p+q,0)/a.length),a.length]).sort((a,b)=>a[1]-b[1]).slice(0,8)}
+async function profeSesion(){try{const c=await sb();const {data:{session}}=await c.auth.getSession();if(session&&!session.user.is_anonymous){PROFE={c,u:session.user};await c.from('profes').upsert({user_id:session.user.id},{onConflict:'user_id',ignoreDuplicates:true});return PROFE}}catch(e){}PROFE=null;return null}
+async function cargarNube(){const {c}=PROFE;const [a,p]=await Promise.all([c.from('alumnos').select('id,apodo,codigo,creado').order('creado'),c.from('progreso').select('alumno_id,datos,actualizado')]);
+ if(a.error||p.error)throw a.error||p.error;CB.al=a.data;CB.pr={};p.data.forEach(x=>CB.pr[x.alumno_id]=x)}
+function cloudHTML(nuevo){if(!PROFE)return `<div class="card nlog"><b>Tus alumnos, automáticamente</b><span class="mut">Entrá con tu mail y vas a ver el progreso de cada alumno sin que te manden nada. Te llega un link para entrar, sin contraseña.</span>
+ <input id="pfMail" type="email" autocomplete="email" placeholder="tu@mail.com" aria-label="Tu mail"><p class="nerr" role="alert"></p><button class="pri" id="pfGo">Mandarme el link</button></div>`;
+ const al=CB.al,hoy=al.filter(a=>((CB.pr[a.id]||{}).datos||{}).hist&&CB.pr[a.id].datos.hist.some(x=>x.d===today())).length;
+ const rs=al.map(a=>{const p=CB.pr[a.id];return [a,reportOf(p&&p.datos,a.apodo,p?p.actualizado:a.creado),p?aviso(p.datos):'Todavía no entró con su código']});
+ const conD=rs.filter(x=>x[1].h),prom=conD.length?Math.round(conD.reduce((s,x)=>s+x[1].ha,0)/conD.length):0,F=fallan();
+ return `<div class="chips3"><div><b>${al.length}</b><span>alumnos</span></div><div><b>${hoy}</b><span>practicaron hoy</span></div><div><b>${conD.length?prom+'%':'–'}</b><span>promedio</span></div></div>
+ ${nuevo?`<div class="card ncode"><span class="mut">Pasale este código a <b>${esc(nuevo.apodo)}</b>. Lo usa para entrar desde su celu, y otra vez si cambia de celu.</span><div class="codebig">${esc(nuevo.code)}</div><div class="row2"><button class="btn" id="cpCode" data-c="${esc(nuevo.code)}">Copiar</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`¡Hola ${nuevo.apodo}! Tu código para Rhythm Legends es ${nuevo.code}. Entrá a ${APP_URL} y tocá “Entrar con código”.`)}">Mandar por WhatsApp</a></div></div>`:''}
+ <h3 class="nsec">Tus alumnos</h3>
+ ${rs.length?rs.map(([a,r,w])=>`<div class="ncard">${repCard(r)}${w?`<p class="nwarn">${esc(w)}</p>`:''}<details class="nmore"><summary>Código y opciones</summary><div class="row2"><span class="codesm">${esc(a.codigo)}</span><button data-rmal="${a.id}">Borrar alumno</button></div></details></div>`).join(''):`<div class="card empty"><b>Todavía no agregaste alumnos</b><span class="mut">Tocá “Agregar alumno”, poné su apodo y pasale el código que te da el juego.</span></div>`}
+ <div class="card nadd"><label for="alApodo"><b>Agregar alumno</b></label><input id="alApodo" maxlength="30" placeholder="Apodo (mejor sin apellido)"><button class="pri" id="alNew">Crear código</button></div>
+ ${F.length?`<h3 class="nsec">Dónde fallan · últimos 7 días</h3><div class="card nfig">${F.map(([n,m,c])=>`<div class="fig"><span>${esc(n)}</span><div class="fbar"><i style="width:${m}%;background:${m<65?'var(--bad)':'#f2b705'}"></i></div><b>${m}%</b></div>`).join('')}<span class="mut">En rojo, lo que conviene repasar en clase.</span></div>`:''}
+ <div class="row2"><button id="cbRef">Actualizar</button><button id="pfOut">Salir de la cuenta de profe</button></div>`}
+async function renderCloud(nuevo){const el=$('#cloudB');if(!el)return;clearTimeout(CBT);
+ if(PROFE===null)await profeSesion();
+ if(PROFE){try{await cargarNube()}catch(e){el.innerHTML=`<div class="card"><b>No se pudo cargar</b><span class="mut">Revisá tu internet y tocá Actualizar.</span><button id="cbRef">Actualizar</button></div>`;return}}
+ if(!$('#cloudB'))return;$('#cloudB').innerHTML=cloudHTML(nuevo);
+ if(PROFE)CBT=setTimeout(()=>{if(!$('#vBoard').hidden)renderCloud()},30000)}
+async function pfGo(){const m=($('#pfMail').value||'').trim(),e=$('#cloudB .nerr');if(!/^\S+@\S+\.\S+$/.test(m)){e.textContent='Revisá el mail.';return}
+ const b=$('#pfGo');b.disabled=true;b.textContent='Mandando…';
+ try{const c=await sb();const {error}=await c.auth.signInWithOtp({email:m,options:{emailRedirectTo:APP_URL,shouldCreateUser:true}});if(error)throw error;
+  $('#cloudB').innerHTML=`<div class="card nlog"><b>Revisá tu mail</b><span class="mut">Te mandamos un link a ${esc(m)}. Abrilo desde este mismo celu o compu y vas a volver acá ya adentro.</span></div>`}
+ catch(e){b.disabled=false;b.textContent='Mandarme el link';e.textContent=/rate|seconds/i.test(e.message||'')?'Esperá un minuto antes de pedir otro link.':'No se pudo mandar. Revisá tu internet.'}}
+async function alNew(){const i=$('#alApodo'),ap=(i.value||'').trim();if(!ap){i.focus();return}const b=$('#alNew');b.disabled=true;
+ try{const {data,error}=await PROFE.c.rpc('crear_alumno',{p_apodo:ap});if(error)throw error;await renderCloud({apodo:ap,code:data})}catch(e){b.disabled=false;toast('No se pudo crear el alumno. Probá de nuevo.')}}
+let RMC=null;
+async function rmAl(id,b){if(RMC!==id){RMC=id;b.textContent='¿Seguro? Tocá de nuevo';return}RMC=null;try{const {error}=await PROFE.c.from('alumnos').delete().eq('id',id);if(error)throw error;renderCloud()}catch(e){toast('No se pudo borrar.')}}
+async function pfOut(){try{await PROFE.c.auth.signOut()}catch(e){}PROFE=null;renderCloud()}
+if(/access_token|error_description/.test(location.hash)){sb().then(async c=>{await c.auth.getSession();history.replaceState(null,'',APP_URL);PROFE=null;renderBoard();view('vBoard')}).catch(()=>{})}
+if(DB.nube)setTimeout(()=>nubeSync(true),1500);
 
 /* ===================== EL ROLLO ===================== */
 const INSCR='Este rollo es solo una señal del camino. El verdadero rollo, el de la vida eterna, te espera mucho más adelante.';
@@ -622,8 +706,9 @@ function home(){
  renderMap();
  const h=DB.hist,td=h.filter(x=>x.d===today()).length,avg=h.length?Math.round(h.slice(-30).reduce((a,b)=>a+b.p,0)/Math.min(30,h.length)):0;
  $('#stats').innerHTML=`<div><b>${h.length}</b><span>ejercicios hechos</span></div><div><b>${h.length?avg+'%':'–'}</b><span>promedio reciente</span></div><div><b>${td}</b><span>hoy</span></div>`;
+ const tc=$('#toCode');if(tc)tc.innerHTML=DB.nube?`☁ Cuenta: ${esc(DB.nube.apodo)}`:'Entrar con código';const sp=$('#sendProg');if(sp)sp.hidden=!!DB.nube;
  view('vHome');
- if(!$('#tuto').hidden)tuto(TI);else if(!DB.tuto&&!DB.hist.length&&!readLink()&&!readRep())tuto(0);
+ if(!$('#tuto').hidden)tuto(TI);else if(!DB.tuto&&!DB.hist.length&&!readLink()&&!readRep()&&!/access_token/.test(location.hash))tuto(0);
 }
 function start(o,set){O={...o,figs:[...o.figs]};SET=set||null;IDX=0;SCORES=[];COMBO=0;RUN=0;view('vEx');newEx();showPts();if(!DB.tips&&!DB.hist.length)setTimeout(()=>tip(0),400)}
 
@@ -655,6 +740,15 @@ function tip(i){document.querySelectorAll('.tipon').forEach(e=>e.classList.remov
 /* ---------- eventos ---------- */
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.id==='toCode'){renderCode();return}
+ if(b.id==='codeGo'){codeGo();return}
+ if(b.id==='codeOut'){codeOut();return}
+ if(b.id==='pfGo'){pfGo();return}
+ if(b.id==='pfOut'){pfOut();return}
+ if(b.id==='cbRef'){renderCloud();return}
+ if(b.id==='alNew'){alNew();return}
+ if(d.rmal){rmAl(d.rmal,b);return}
+ if(b.id==='cpCode'){navigator.clipboard&&navigator.clipboard.writeText(d.c).then(()=>toast('Código copiado'));return}
  if(b.id==='tNext'){if(TI<TUTO.length-1)tuto(TI+1);else tutoEnd();return}
  if(b.id==='tPrev'){tuto(TI-1);return}
  if(b.id==='tSkip'){tutoEnd();return}
@@ -707,7 +801,7 @@ document.addEventListener('click',e=>{
  if(b.id==='pShare'){const u=$('#pOut').dataset.url;if(navigator.share)navigator.share({title:'Rhythm Legends',text:'Te armé esta práctica de dictado:',url:u}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>toast('Link copiado'));return}
  if(b.id==='pTry'){location.hash=$('#pOut').dataset.url.split('#')[1];const L=readLink();start(L,L);return}
 });
-addEventListener('hashchange',()=>{if(!$('#vEx').hidden)return;home()});
+addEventListener('hashchange',()=>{if(!$('#vEx').hidden||!$('#vBoard').hidden||/access_token/.test(location.hash))return;home()});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!$('#vEx').hidden){O.k==='b'?drawDrum($('#dscore'),checked?EX.tgt:ANS):O.k==='r'?drawGridScore(checked):renderMel(checked)}},200)});
 
 /* dibujitos de las tarjetas de inicio */
