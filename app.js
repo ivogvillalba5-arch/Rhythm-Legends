@@ -593,10 +593,10 @@ function sb(){if(SBp)return SBp;SBp=new Promise((ok,no)=>{const mk=()=>ok(window
  if(window.supabase){mk();return}const t=document.createElement('script');t.src='lib/supabase.js';t.onload=mk;t.onerror=()=>{SBp=null;no(new Error('sin conexión'))};document.head.appendChild(t)});return SBp}
 const nubeDatos=()=>{const d={...DB};delete d.board;delete d.nube;return d};
 let NT=0;
-function nubeSync(now){if(!DB.nube)return;clearTimeout(NT);NT=setTimeout(async()=>{try{const c=await sb();const {error}=await c.rpc('guardar_progreso',{p_datos:nubeDatos()});if(error)throw error;DB.nube.ok=Date.now();try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){}}catch(e){}},now?50:3000)}
+function nubeSync(now){if(!DB.nube)return;perfilGuardar();clearTimeout(NT);NT=setTimeout(async()=>{try{if(!(await relink()))return;const c=await sb();const {error}=await c.rpc('guardar_progreso',{p_datos:nubeDatos()});if(error)throw error;DB.nube.ok=Date.now();try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){}const p=perfiles();if(p[DB.nube.codigo]){p[DB.nube.codigo].pend=0;perfilesSet(p)}}catch(e){}},now?50:3000)}
 addEventListener('online',()=>nubeSync(true));
 function ptsOf(d){return (d&&d.pts)||0}
-async function nubeFlush(){clearTimeout(NT);if(!DB.nube)return true;try{const c=await sb();const {error}=await c.rpc('guardar_progreso',{p_datos:nubeDatos()});if(error)throw error;return true}catch(e){return false}}
+async function nubeFlush(){clearTimeout(NT);if(!DB.nube)return true;try{if(!(await relink()))return false;const c=await sb();const {error}=await c.rpc('guardar_progreso',{p_datos:nubeDatos()});if(error)throw error;return true}catch(e){return false}}
 function dbLimpio(){const keep={board:DB.board,tuto:DB.tuto,tips:DB.tips};DB=Object.assign({},keep);normDB()}
 async function entrarCodigo(code){const c=await sb();let {data:{session}}=await c.auth.getSession();
  if(session&&session.user.email&&!session.user.is_anonymous)throw new Error('profe');
@@ -604,27 +604,46 @@ async function entrarCodigo(code){const c=await sb();let {data:{session}}=await 
  const otro=!!DB.nube;if(otro&&!(await nubeFlush()))throw new Error('Sin conexión: no pudimos guardar el progreso de '+DB.nube.apodo+'. Probá de nuevo con internet.');
  const {data,error}=await c.rpc('entrar_con_codigo',{p_codigo:code});if(error)throw error;if(!data)return null;
  const sv=data.datos;let msg='Tu progreso de este celu quedó guardado.';
- if(otro){dbLimpio();msg='¡Hola, '+data.apodo+'! Empezás con tu propio progreso.'}
- if(sv&&Object.keys(sv).length&&(otro||ptsOf(sv)>=ptsOf(DB))){const keep={board:DB.board,tuto:DB.tuto,tips:DB.tips};DB=Object.assign({},sv,keep);normDB();msg='Recuperamos tu progreso guardado.'}
- DB.nube={apodo:data.apodo,ok:0};save();nubeSync(true);return {apodo:data.apodo,msg}}
+ const loc=perfiles()[code];
+ if(otro||loc){dbLimpio();msg='¡Hola, '+data.apodo+'! Empezás con tu propio progreso.'}
+ if(loc&&loc.datos&&ptsOf(loc.datos)>ptsOf(sv)){const keep={board:DB.board,tuto:DB.tuto,tips:DB.tips};DB=Object.assign({},loc.datos,keep);normDB();msg='Seguís donde dejaste.'}
+ else if(sv&&Object.keys(sv).length&&(otro||loc||ptsOf(sv)>=ptsOf(DB))){const keep={board:DB.board,tuto:DB.tuto,tips:DB.tips};DB=Object.assign({},sv,keep);normDB();msg='Recuperamos tu progreso guardado.'}
+ DB.nube={apodo:data.apodo,codigo:code,ok:0};save();nubeSync(true);return {apodo:data.apodo,msg}}
+function entrarSinRed(code){const l=perfiles()[code];if(!l)return null;const keep={board:DB.board,tuto:DB.tuto,tips:DB.tips};DB=Object.assign({},l.datos||{},keep);normDB();DB.nube={apodo:l.apodo,codigo:code,ok:0,pend:1};try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){}return {apodo:l.apodo,msg:'Sin internet: jugás igual y se guarda cuando vuelva la conexión.'}}
 function normDB(){DB.lv=DB.lv||{};DB.hist=DB.hist||[];DB.sets=DB.sets||{};DB.board=DB.board||{};DB.pts=DB.pts||0}
+let CSEL=null,CLIST=1;function codeOpen(){CSEL=null;CLIST=1;renderCode()}
 function renderCode(err){const n=DB.nube;
  $('#vCode').innerHTML=`<div class="top"><button class="ghost" data-home>‹ Volver</button><h2>Tu cuenta</h2></div><div class="nk">
  ${n?`<span class="ntag">ALUMNO</span><h1>Hola, ${esc(n.apodo)}</h1><p class="sub">Tu progreso se guarda solo en la nube.${n.ok?' Última vez: '+ago(n.ok)+'.':''}</p>
   <div class="nbox"><b>Tu progreso no se pierde</b><p>• Tus etapas, tu muñequito y tus premios quedan guardados aunque cambies de celu.</p><p>• En otro celu, entrá con el mismo código.</p></div>
   <button id="codeOut">Salir de esta cuenta en este celu</button>`
- :`<span class="ntag">ALUMNO</span><h1>Entrá a tu camino</h1><p class="sub">Escribí el código que te dio el profe. No hace falta mail ni contraseña.</p>
+ :(()=>{const pf=Object.values(perfiles()).sort((a,b)=>b.t-a.t),sel=CSEL&&perfiles()[CSEL];
+  return pf.length&&!sel&&CLIST?`<span class="ntag">ALUMNO</span><h1>¿Quién juega?</h1><p class="sub">Tocá tu nombre. Si no estás, entrá con tu código.</p>
+  <div class="quien">${pf.map(x=>`<button class="qbtn" data-quien="${esc(x.codigo)}">${ava((x.datos||{}).ava||{})}<span><b>${esc(x.apodo)}</b><small>${(ptsOf(x.datos)).toLocaleString('es-AR')} pts</small></span></button>`).join('')}</div>
+  <button class="pri" data-quien="">Entrar con otro código</button>
+  <div class="nbox"><b>Tu progreso no se pierde</b><p>• Cada uno juega con lo suyo, aunque compartan el celu.</p><p>• Sin internet también: se guarda cuando vuelva la conexión.</p></div>`:''})()||`<span class="ntag">ALUMNO</span><h1>${CSEL&&perfiles()[CSEL]?'Hola, '+esc(perfiles()[CSEL].apodo):'Entrá a tu camino'}</h1><p class="sub">${CSEL&&perfiles()[CSEL]?'Escribí tu código para entrar.':'Escribí el código que te dio el profe. No hace falta mail ni contraseña.'}</p>
   <div class="nbox"><input id="codeIn" class="codein" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" aria-label="Código de 6 caracteres" placeholder="······">
-  <div class="tsw" id="tsCode"></div><p class="nerr" role="alert">${err?esc(err):''}</p><button class="pri" id="codeGo">Entrar</button></div>
+  <div class="tsw" id="tsCode"></div><p class="nerr" role="alert">${err?esc(err):''}</p><button class="pri" id="codeGo">Entrar</button>${Object.keys(perfiles()).length?'<button class="lnk" data-quien="-">‹ Volver a ¿Quién juega?</button>':''}</div>
   <div class="nbox"><b>Tu progreso no se pierde</b><p>• Tus etapas, tu muñequito y tus premios quedan guardados aunque cambies de celu.</p><p>• El profe puede ayudarte justo en lo que más te cuesta.</p></div>
   <button class="lnk" data-home>Jugar sin cuenta (el progreso queda solo en este celu)</button>`}</div>`;
  view('vCode');tsMount($('#tsCode'));const i=$('#codeIn');if(i){i.addEventListener('input',()=>{i.value=i.value.toUpperCase().replace(/[^A-Z0-9]/g,'')});i.addEventListener('keydown',e=>{if(e.key==='Enter')$('#codeGo').click()})}}
 async function codeGo(){const i=$('#codeIn'),v=(i.value||'').trim().toUpperCase(),b=$('#codeGo');if(v.length!==6){renderCode('El código tiene 6 letras y números.');return}
  b.disabled=true;b.textContent='Entrando…';
- try{const r=await entrarCodigo(v);if(!r){renderCode('Ese código no existe. Revisalo con el profe.');return}home();toast(`¡Listo, ${r.apodo}! ${r.msg}`)}
- catch(e){renderCode(/intentos|Sin conexión/i.test(e.message||'')?e.message:e.message==='profe'?'En este navegador estás entrado como profe. Para probar un código usá una ventana de incógnito o salí de la cuenta de profe.':/captcha/i.test(e.message||'')?'No pudimos comprobar que sos una persona. Esperá unos segundos y probá de nuevo.':'No se pudo conectar. Revisá tu internet y probá de nuevo.')}}
-async function codeOut(){if(!(await nubeFlush())){toast('Sin conexión: conectate a internet para salir sin perder progreso.');return}try{const c=await sb();await c.auth.signOut()}catch(e){}dbLimpio();save();home();toast('Saliste. Tu progreso quedó guardado: entrando con tu código lo recuperás.')}
+ if(!navigator.onLine&&perfiles()[v]){const r=entrarSinRed(v);if(r){CSEL=null;home();toast(`¡Listo, ${r.apodo}! ${r.msg}`);return}}
+ try{const r=await entrarCodigo(v);if(r)CSEL=null;if(!r){renderCode('Ese código no existe. Revisalo con el profe.');return}home();toast(`¡Listo, ${r.apodo}! ${r.msg}`)}
+ catch(e){if(!/intentos|profe/i.test(e.message||'')&&perfiles()[v]&&(!navigator.onLine||!/captcha/i.test(e.message||''))){const r=entrarSinRed(v);if(r){CSEL=null;home();toast(`¡Listo, ${r.apodo}! ${r.msg}`);return}}
+  renderCode(/intentos|Sin conexión/i.test(e.message||'')?e.message:e.message==='profe'?'En este navegador estás entrado como profe. Para probar un código usá una ventana de incógnito o salí de la cuenta de profe.':/captcha/i.test(e.message||'')?'No pudimos comprobar que sos una persona. Esperá unos segundos y probá de nuevo.':'No se pudo conectar. Revisá tu internet y probá de nuevo.')}}
+async function codeOut(){const ok=await nubeFlush();if(DB.nube&&DB.nube.codigo)perfilGuardar(!ok);else if(!ok){toast('Sin conexión: conectate a internet para salir sin perder progreso.');return}dbLimpio();save();home();toast(ok?'Saliste. Tu progreso quedó guardado.':'Saliste. Tu progreso quedó en este celu y se sube cuando haya internet.')}
 
+
+
+/* ---- perfiles del celu (varios alumnos, sin internet) ---- */
+const PK='dictado_perfiles';
+function perfiles(){try{return JSON.parse(localStorage.getItem(PK)||'{}')}catch(e){return {}}}
+function perfilesSet(p){try{localStorage.setItem(PK,JSON.stringify(p))}catch(e){/* lleno: recortar ejercicios viejos */for(const k in p){const h=(p[k].datos||{}).hist;if(h&&h.length>300)p[k].datos.hist=h.slice(-300)}try{localStorage.setItem(PK,JSON.stringify(p))}catch(e2){}}}
+function perfilGuardar(pend){const n=DB.nube;if(!n||!n.codigo)return;const p=perfiles();p[n.codigo]={apodo:n.apodo,codigo:n.codigo,datos:nubeDatos(),t:Date.now(),pend:pend?1:(p[n.codigo]||{}).pend&&!n.ok?1:0};perfilesSet(p)}
+function perfilQuitar(c){const p=perfiles();delete p[c];perfilesSet(p)}
+async function relink(){const n=DB.nube;if(!n||!n.pend||!n.codigo)return true;try{const c=await sb();const {data:{session}}=await c.auth.getSession();if(!session)return false;const {data,error}=await c.rpc('entrar_con_codigo',{p_codigo:n.codigo});if(error||!data)return false;delete n.pend;return true}catch(e){return false}}
 
 /* ---- captcha (Cloudflare Turnstile) ---- */
 const TS_KEY='0x4AAAAAAHCpiCNigXL-THnP';let TSp=null;
@@ -721,7 +740,7 @@ function home(){
  renderMap();
  const h=DB.hist,td=h.filter(x=>x.d===today()).length,avg=h.length?Math.round(h.slice(-30).reduce((a,b)=>a+b.p,0)/Math.min(30,h.length)):0;
  $('#stats').innerHTML=`<div><b>${h.length}</b><span>ejercicios hechos</span></div><div><b>${h.length?avg+'%':'–'}</b><span>promedio reciente</span></div><div><b>${td}</b><span>hoy</span></div>`;
- const tc=$('#toCode');if(tc)tc.innerHTML=DB.nube?`☁ Cuenta: ${esc(DB.nube.apodo)}`:'Entrar con código';const sp=$('#sendProg');if(sp)sp.hidden=!!DB.nube;
+ const tc=$('#toCode');if(tc)tc.innerHTML=DB.nube?`☁ Cuenta: ${esc(DB.nube.apodo)}`:Object.keys(perfiles()).length?'¿Quién juega?':'Entrar con código';const sp=$('#sendProg');if(sp)sp.hidden=!!DB.nube;
  view('vHome');
  if(!$('#tuto').hidden)tuto(TI);else if(!DB.tuto&&!DB.hist.length&&!readLink()&&!readRep()&&!/access_token/.test(location.hash))tuto(0);
 }
@@ -755,7 +774,8 @@ function tip(i){document.querySelectorAll('.tipon').forEach(e=>e.classList.remov
 /* ---------- eventos ---------- */
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(b.id==='toCode'){renderCode();return}
+ if(b.id==='toCode'){codeOpen();return}
+ if(b.dataset.quien!==undefined){const q=b.dataset.quien;if(q==='-'){CSEL=null;CLIST=1}else if(q===''){CSEL=null;CLIST=0}else{CSEL=q;CLIST=1}renderCode();const i=$('#codeIn');if(i)setTimeout(()=>i.focus(),50);return}
  if(b.id==='codeGo'){codeGo();return}
  if(b.id==='codeOut'){codeOut();return}
  if(b.id==='pfGo'){pfGo();return}
