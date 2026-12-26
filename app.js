@@ -596,11 +596,16 @@ let NT=0;
 function nubeSync(now){if(!DB.nube)return;clearTimeout(NT);NT=setTimeout(async()=>{try{const c=await sb();const {error}=await c.rpc('guardar_progreso',{p_datos:nubeDatos()});if(error)throw error;DB.nube.ok=Date.now();try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){}}catch(e){}},now?50:3000)}
 addEventListener('online',()=>nubeSync(true));
 function ptsOf(d){return (d&&d.pts)||0}
+async function nubeFlush(){clearTimeout(NT);if(!DB.nube)return true;try{const c=await sb();const {error}=await c.rpc('guardar_progreso',{p_datos:nubeDatos()});if(error)throw error;return true}catch(e){return false}}
+function dbLimpio(){const keep={board:DB.board,tuto:DB.tuto,tips:DB.tips};DB=Object.assign({},keep);normDB()}
 async function entrarCodigo(code){const c=await sb();let {data:{session}}=await c.auth.getSession();
- if(!session||!session.user.is_anonymous){if(session)await c.auth.signOut();const w=$('#tsCode'),tok=await tsWait(w);if(!tok)throw new Error('captcha');const r=await c.auth.signInAnonymously({options:{captchaToken:tok}});tsReset(w);if(r.error)throw r.error}
+ if(session&&session.user.email&&!session.user.is_anonymous)throw new Error('profe');
+ if(!session){const w=$('#tsCode'),tok=await tsWait(w);if(!tok)throw new Error('captcha');const r=await c.auth.signInAnonymously({options:{captchaToken:tok}});tsReset(w);if(r.error)throw r.error}
+ const otro=!!DB.nube;if(otro&&!(await nubeFlush()))throw new Error('Sin conexión: no pudimos guardar el progreso de '+DB.nube.apodo+'. Probá de nuevo con internet.');
  const {data,error}=await c.rpc('entrar_con_codigo',{p_codigo:code});if(error)throw error;if(!data)return null;
  const sv=data.datos;let msg='Tu progreso de este celu quedó guardado.';
- if(sv&&Object.keys(sv).length&&ptsOf(sv)>=ptsOf(DB)){const keep={board:DB.board,tuto:DB.tuto,tips:DB.tips};DB=Object.assign({},sv,keep);normDB();msg='Recuperamos tu progreso guardado.'}
+ if(otro){dbLimpio();msg='¡Hola, '+data.apodo+'! Empezás con tu propio progreso.'}
+ if(sv&&Object.keys(sv).length&&(otro||ptsOf(sv)>=ptsOf(DB))){const keep={board:DB.board,tuto:DB.tuto,tips:DB.tips};DB=Object.assign({},sv,keep);normDB();msg='Recuperamos tu progreso guardado.'}
  DB.nube={apodo:data.apodo,ok:0};save();nubeSync(true);return {apodo:data.apodo,msg}}
 function normDB(){DB.lv=DB.lv||{};DB.hist=DB.hist||[];DB.sets=DB.sets||{};DB.board=DB.board||{};DB.pts=DB.pts||0}
 function renderCode(err){const n=DB.nube;
@@ -617,8 +622,8 @@ function renderCode(err){const n=DB.nube;
 async function codeGo(){const i=$('#codeIn'),v=(i.value||'').trim().toUpperCase(),b=$('#codeGo');if(v.length!==6){renderCode('El código tiene 6 letras y números.');return}
  b.disabled=true;b.textContent='Entrando…';
  try{const r=await entrarCodigo(v);if(!r){renderCode('Ese código no existe. Revisalo con el profe.');return}home();toast(`¡Listo, ${r.apodo}! ${r.msg}`)}
- catch(e){renderCode(/intentos/i.test(e.message||'')?e.message:/captcha/i.test(e.message||'')?'No pudimos comprobar que sos una persona. Esperá unos segundos y probá de nuevo.':'No se pudo conectar. Revisá tu internet y probá de nuevo.')}}
-async function codeOut(){try{const c=await sb();await c.auth.signOut()}catch(e){}delete DB.nube;save();home();toast('Saliste de tu cuenta. Tu progreso sigue en este celu.')}
+ catch(e){renderCode(/intentos|Sin conexión/i.test(e.message||'')?e.message:e.message==='profe'?'En este navegador estás entrado como profe. Para probar un código usá una ventana de incógnito o salí de la cuenta de profe.':/captcha/i.test(e.message||'')?'No pudimos comprobar que sos una persona. Esperá unos segundos y probá de nuevo.':'No se pudo conectar. Revisá tu internet y probá de nuevo.')}}
+async function codeOut(){if(!(await nubeFlush())){toast('Sin conexión: conectate a internet para salir sin perder progreso.');return}try{const c=await sb();await c.auth.signOut()}catch(e){}dbLimpio();save();home();toast('Saliste. Tu progreso quedó guardado: entrando con tu código lo recuperás.')}
 
 
 /* ---- captcha (Cloudflare Turnstile) ---- */
@@ -642,7 +647,7 @@ function aviso(d){d=d||{};const h=d.hist||[];if(!h.length)return 'Todavía no hi
  return peor?`Le cuesta: ${peor[0].toLowerCase()}`:''}
 function fallan(){const g={},lim=Date.now()-7*864e5;Object.values(CB.pr).forEach(p=>((p.datos||{}).hist||[]).forEach(x=>{if(dOf(x.d)<lim)return;const n=lvName(x.v);if(n)(g[n]=g[n]||[]).push(x.p)}));
  return Object.entries(g).map(([n,a])=>[n,Math.round(a.reduce((p,q)=>p+q,0)/a.length),a.length]).sort((a,b)=>a[1]-b[1]).slice(0,8)}
-async function profeSesion(){try{const c=await sb();const {data:{session}}=await c.auth.getSession();if(session&&!session.user.is_anonymous){PROFE={c,u:session.user};await c.from('profes').upsert({user_id:session.user.id},{onConflict:'user_id',ignoreDuplicates:true});return PROFE}}catch(e){}PROFE=null;return null}
+async function profeSesion(){try{const c=await sb();const {data:{session}}=await c.auth.getSession();if(session&&session.user.email&&!session.user.is_anonymous){PROFE={c,u:session.user};await c.from('profes').upsert({user_id:session.user.id},{onConflict:'user_id',ignoreDuplicates:true});return PROFE}}catch(e){}PROFE=null;return null}
 async function cargarNube(){const {c}=PROFE;const [a,p]=await Promise.all([c.from('alumnos').select('id,apodo,codigo,creado').order('creado'),c.from('progreso').select('alumno_id,datos,actualizado')]);
  if(a.error||p.error)throw a.error||p.error;CB.al=a.data;CB.pr={};p.data.forEach(x=>CB.pr[x.alumno_id]=x)}
 function cloudHTML(nuevo){if(!PROFE)return `<div class="card nlog"><b>Tus alumnos, automáticamente</b><span class="mut">Entrá con tu mail y vas a ver el progreso de cada alumno sin que te manden nada. Te llega un link para entrar, sin contraseña.</span>
@@ -650,7 +655,8 @@ function cloudHTML(nuevo){if(!PROFE)return `<div class="card nlog"><b>Tus alumno
  const al=CB.al,hoy=al.filter(a=>((CB.pr[a.id]||{}).datos||{}).hist&&CB.pr[a.id].datos.hist.some(x=>x.d===today())).length;
  const rs=al.map(a=>{const p=CB.pr[a.id];return [a,reportOf(p&&p.datos,a.apodo,p?p.actualizado:a.creado),p?aviso(p.datos):'Todavía no entró con su código']});
  const conD=rs.filter(x=>x[1].h),prom=conD.length?Math.round(conD.reduce((s,x)=>s+x[1].ha,0)/conD.length):0,F=fallan();
- return `<div class="chips3"><div><b>${al.length}</b><span>alumnos</span></div><div><b>${hoy}</b><span>practicaron hoy</span></div><div><b>${conD.length?prom+'%':'–'}</b><span>promedio</span></div></div>
+ const quien=`<p class="mut pfwho">Entraste como profe con <b>${esc(PROFE.u.email||'')}</b></p>`;
+ return `${quien}<div class="chips3"><div><b>${al.length}</b><span>alumnos</span></div><div><b>${hoy}</b><span>practicaron hoy</span></div><div><b>${conD.length?prom+'%':'–'}</b><span>promedio</span></div></div>
  ${nuevo?`<div class="card ncode"><span class="mut">Pasale este código a <b>${esc(nuevo.apodo)}</b>. Lo usa para entrar desde su celu, y otra vez si cambia de celu.</span><div class="codebig">${esc(nuevo.code)}</div><div class="row2"><button class="btn" id="cpCode" data-c="${esc(nuevo.code)}">Copiar</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`¡Hola ${nuevo.apodo}! Tu código para Rhythm Legends es ${nuevo.code}. Entrá a ${APP_URL} y tocá “Entrar con código”.`)}">Mandar por WhatsApp</a></div></div>`:''}
  <h3 class="nsec">Tus alumnos</h3>
  ${rs.length?rs.map(([a,r,w])=>`<div class="ncard">${repCard(r)}${w?`<p class="nwarn">${esc(w)}</p>`:''}<details class="nmore"><summary>Código y opciones</summary><div class="row2"><span class="codesm">${esc(a.codigo)}</span><button data-rmal="${a.id}">Borrar alumno</button></div></details></div>`).join(''):`<div class="card empty"><b>Todavía no agregaste alumnos</b><span class="mut">Tocá “Agregar alumno”, poné su apodo y pasale el código que te da el juego.</span></div>`}
@@ -658,7 +664,7 @@ function cloudHTML(nuevo){if(!PROFE)return `<div class="card nlog"><b>Tus alumno
  ${F.length?`<h3 class="nsec">Dónde fallan · últimos 7 días</h3><div class="card nfig">${F.map(([n,m,c])=>`<div class="fig"><span>${esc(n)}</span><div class="fbar"><i style="width:${m}%;background:${m<65?'var(--bad)':'#f2b705'}"></i></div><b>${m}%</b></div>`).join('')}<span class="mut">En rojo, lo que conviene repasar en clase.</span></div>`:''}
  <div class="row2"><button id="cbRef">Actualizar</button><button id="pfOut">Salir de la cuenta de profe</button></div>`}
 async function renderCloud(nuevo){const el=$('#cloudB');if(!el)return;clearTimeout(CBT);
- if(PROFE===null)await profeSesion();
+ await profeSesion();
  if(PROFE){try{await cargarNube()}catch(e){el.innerHTML=`<div class="card"><b>No se pudo cargar</b><span class="mut">Revisá tu internet y tocá Actualizar.</span><button id="cbRef">Actualizar</button></div>`;return}}
  if(!$('#cloudB'))return;$('#cloudB').innerHTML=cloudHTML(nuevo);tsMount($('#tsProfe'));
  if(PROFE)CBT=setTimeout(()=>{if(!$('#vBoard').hidden)renderCloud()},30000)}
