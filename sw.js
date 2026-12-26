@@ -1,4 +1,4 @@
-const C='dictado-v23',F=['./','index.html','app.js','vendor/vexflow.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','icon-maskable.png','audio/ocarina_c5.mp3','pergamino.jpg'];
+const C='dictado-v24',F=['./','index.html','app.js','vendor/vexflow.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','icon-maskable.png','audio/ocarina_c5.mp3','pergamino.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
 const guardar=(req,r)=>{if(r&&r.status===200){const cp=r.clone();caches.open(C).then(c=>c.put(req,cp))}return r};
