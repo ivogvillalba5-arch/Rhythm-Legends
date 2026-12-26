@@ -256,7 +256,7 @@ const MUS={a:null,src:null,want:null,on:true,unlocked:false};
 function music(src){MUS.want=src;if(!MUS.on||!MUS.unlocked)src=null;if(src===MUS.src)return;
  const old=MUS.a;if(old){const t0=old.volume;let k=0;const iv=setInterval(()=>{k++;old.volume=Math.max(0,t0*(1-k/10));if(k>=10){clearInterval(iv);old.pause()}},40)}
  MUS.src=src;MUS.a=null;if(!src)return;
- const a=new Audio('audio/'+src+'.mp3');a.loop=true;a.volume=0;MUS.a=a;a.play().then(()=>{let k=0;const iv=setInterval(()=>{k++;if(MUS.a!==a){clearInterval(iv);return}a.volume=Math.min(.45,k*.045);if(k>=10)clearInterval(iv)},60)}).catch(()=>{MUS.src=null})}
+ const a=new Audio('audio/'+src+'.mp3');a.loop=true;a.volume=0;MUS.a=a;a.play().then(()=>{let k=0;const N=src==='menu'?50:10;const iv=setInterval(()=>{k++;if(MUS.a!==a){clearInterval(iv);return}a.volume=Math.min(.45,k*.45/N);if(k>=N)clearInterval(iv)},60)}).catch(()=>{MUS.src=null})}
 function sfx(name,vol=.75){if(!MUS.on||!MUS.unlocked)return;const a=new Audio('audio/'+name+'.mp3');a.volume=vol;a.play().catch(()=>{})}
 const VMUS={vHome:'menu',vAva:'menu',vBoard:'menu',vProfe:'menu',vEx:null,vDone:null};
 const view=id=>{document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==id);scrollTo(0,0);
