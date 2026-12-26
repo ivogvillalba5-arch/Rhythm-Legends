@@ -597,7 +597,7 @@ function nubeSync(now){if(!DB.nube)return;clearTimeout(NT);NT=setTimeout(async()
 addEventListener('online',()=>nubeSync(true));
 function ptsOf(d){return (d&&d.pts)||0}
 async function entrarCodigo(code){const c=await sb();let {data:{session}}=await c.auth.getSession();
- if(!session||!session.user.is_anonymous){if(session)await c.auth.signOut();const r=await c.auth.signInAnonymously();if(r.error)throw r.error}
+ if(!session||!session.user.is_anonymous){if(session)await c.auth.signOut();const w=$('#tsCode'),tok=await tsWait(w);if(!tok)throw new Error('captcha');const r=await c.auth.signInAnonymously({options:{captchaToken:tok}});tsReset(w);if(r.error)throw r.error}
  const {data,error}=await c.rpc('entrar_con_codigo',{p_codigo:code});if(error)throw error;if(!data)return null;
  const sv=data.datos;let msg='Tu progreso de este celu quedó guardado.';
  if(sv&&Object.keys(sv).length&&ptsOf(sv)>=ptsOf(DB)){const keep={board:DB.board,tuto:DB.tuto,tips:DB.tips};DB=Object.assign({},sv,keep);normDB();msg='Recuperamos tu progreso guardado.'}
@@ -610,15 +610,24 @@ function renderCode(err){const n=DB.nube;
   <button id="codeOut">Salir de esta cuenta en este celu</button>`
  :`<span class="ntag">ALUMNO</span><h1>Entrá a tu camino</h1><p class="sub">Escribí el código que te dio el profe. No hace falta mail ni contraseña.</p>
   <div class="nbox"><input id="codeIn" class="codein" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" aria-label="Código de 6 caracteres" placeholder="······">
-  <p class="nerr" role="alert">${err?esc(err):''}</p><button class="pri" id="codeGo">Entrar</button></div>
+  <div class="tsw" id="tsCode"></div><p class="nerr" role="alert">${err?esc(err):''}</p><button class="pri" id="codeGo">Entrar</button></div>
   <div class="nbox"><b>Tu progreso no se pierde</b><p>• Tus etapas, tu muñequito y tus premios quedan guardados aunque cambies de celu.</p><p>• El profe puede ayudarte justo en lo que más te cuesta.</p></div>
   <button class="lnk" data-home>Jugar sin cuenta (el progreso queda solo en este celu)</button>`}</div>`;
- view('vCode');const i=$('#codeIn');if(i){i.addEventListener('input',()=>{i.value=i.value.toUpperCase().replace(/[^A-Z0-9]/g,'')});i.addEventListener('keydown',e=>{if(e.key==='Enter')$('#codeGo').click()})}}
+ view('vCode');tsMount($('#tsCode'));const i=$('#codeIn');if(i){i.addEventListener('input',()=>{i.value=i.value.toUpperCase().replace(/[^A-Z0-9]/g,'')});i.addEventListener('keydown',e=>{if(e.key==='Enter')$('#codeGo').click()})}}
 async function codeGo(){const i=$('#codeIn'),v=(i.value||'').trim().toUpperCase(),b=$('#codeGo');if(v.length!==6){renderCode('El código tiene 6 letras y números.');return}
  b.disabled=true;b.textContent='Entrando…';
  try{const r=await entrarCodigo(v);if(!r){renderCode('Ese código no existe. Revisalo con el profe.');return}home();toast(`¡Listo, ${r.apodo}! ${r.msg}`)}
- catch(e){renderCode(/intentos/i.test(e.message||'')?e.message:'No se pudo conectar. Revisá tu internet y probá de nuevo.')}}
+ catch(e){renderCode(/intentos/i.test(e.message||'')?e.message:/captcha/i.test(e.message||'')?'No pudimos comprobar que sos una persona. Esperá unos segundos y probá de nuevo.':'No se pudo conectar. Revisá tu internet y probá de nuevo.')}}
 async function codeOut(){try{const c=await sb();await c.auth.signOut()}catch(e){}delete DB.nube;save();home();toast('Saliste de tu cuenta. Tu progreso sigue en este celu.')}
+
+
+/* ---- captcha (Cloudflare Turnstile) ---- */
+const TS_KEY='0x4AAAAAAHCpiCNigXL-THnP';let TSp=null;
+function tsLoad(){if(TSp)return TSp;TSp=new Promise((ok,no)=>{if(window.turnstile){ok(window.turnstile);return}const t=document.createElement('script');t.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';t.async=true;t.onload=()=>ok(window.turnstile);t.onerror=()=>{TSp=null;no(new Error('captcha'))};document.head.appendChild(t)});return TSp}
+async function tsMount(el){if(!el)return;try{const ts=await tsLoad();if(!el.isConnected)return;el.innerHTML='';delete el.dataset.tok;
+ el.dataset.wid=ts.render(el,{sitekey:TS_KEY,theme:'light',language:'es',size:'flexible',callback:t=>{el.dataset.tok=t},'expired-callback':()=>{delete el.dataset.tok},'error-callback':()=>{delete el.dataset.tok}})}catch(e){}}
+async function tsWait(el,ms=10000){const t0=Date.now();while(el&&!el.dataset.tok&&Date.now()-t0<ms)await new Promise(r=>setTimeout(r,200));return el&&el.dataset.tok||null}
+function tsReset(el){if(!el)return;delete el.dataset.tok;try{window.turnstile.reset(el.dataset.wid)}catch(e){}}
 
 /* ---- tablero del profe en la nube ---- */
 let PROFE=null,CB={al:[],pr:{}},CBT=0;
@@ -637,7 +646,7 @@ async function profeSesion(){try{const c=await sb();const {data:{session}}=await
 async function cargarNube(){const {c}=PROFE;const [a,p]=await Promise.all([c.from('alumnos').select('id,apodo,codigo,creado').order('creado'),c.from('progreso').select('alumno_id,datos,actualizado')]);
  if(a.error||p.error)throw a.error||p.error;CB.al=a.data;CB.pr={};p.data.forEach(x=>CB.pr[x.alumno_id]=x)}
 function cloudHTML(nuevo){if(!PROFE)return `<div class="card nlog"><b>Tus alumnos, automáticamente</b><span class="mut">Entrá con tu mail y vas a ver el progreso de cada alumno sin que te manden nada. Te llega un link para entrar, sin contraseña.</span>
- <input id="pfMail" type="email" autocomplete="email" placeholder="tu@mail.com" aria-label="Tu mail"><p class="nerr" role="alert"></p><button class="pri" id="pfGo">Mandarme el link</button></div>`;
+ <input id="pfMail" type="email" autocomplete="email" placeholder="tu@mail.com" aria-label="Tu mail"><div class="tsw" id="tsProfe"></div><p class="nerr" role="alert"></p><button class="pri" id="pfGo">Mandarme el link</button></div>`;
  const al=CB.al,hoy=al.filter(a=>((CB.pr[a.id]||{}).datos||{}).hist&&CB.pr[a.id].datos.hist.some(x=>x.d===today())).length;
  const rs=al.map(a=>{const p=CB.pr[a.id];return [a,reportOf(p&&p.datos,a.apodo,p?p.actualizado:a.creado),p?aviso(p.datos):'Todavía no entró con su código']});
  const conD=rs.filter(x=>x[1].h),prom=conD.length?Math.round(conD.reduce((s,x)=>s+x[1].ha,0)/conD.length):0,F=fallan();
@@ -651,13 +660,13 @@ function cloudHTML(nuevo){if(!PROFE)return `<div class="card nlog"><b>Tus alumno
 async function renderCloud(nuevo){const el=$('#cloudB');if(!el)return;clearTimeout(CBT);
  if(PROFE===null)await profeSesion();
  if(PROFE){try{await cargarNube()}catch(e){el.innerHTML=`<div class="card"><b>No se pudo cargar</b><span class="mut">Revisá tu internet y tocá Actualizar.</span><button id="cbRef">Actualizar</button></div>`;return}}
- if(!$('#cloudB'))return;$('#cloudB').innerHTML=cloudHTML(nuevo);
+ if(!$('#cloudB'))return;$('#cloudB').innerHTML=cloudHTML(nuevo);tsMount($('#tsProfe'));
  if(PROFE)CBT=setTimeout(()=>{if(!$('#vBoard').hidden)renderCloud()},30000)}
 async function pfGo(){const m=($('#pfMail').value||'').trim(),e=$('#cloudB .nerr');if(!/^\S+@\S+\.\S+$/.test(m)){e.textContent='Revisá el mail.';return}
  const b=$('#pfGo');b.disabled=true;b.textContent='Mandando…';
- try{const c=await sb();const {error}=await c.auth.signInWithOtp({email:m,options:{emailRedirectTo:APP_URL,shouldCreateUser:true}});if(error)throw error;
+ try{const c=await sb();const w=$('#tsProfe'),tok=await tsWait(w);if(!tok)throw new Error('captcha');const {error}=await c.auth.signInWithOtp({email:m,options:{emailRedirectTo:APP_URL,shouldCreateUser:true,captchaToken:tok}});tsReset(w);if(error)throw error;
   $('#cloudB').innerHTML=`<div class="card nlog"><b>Revisá tu mail</b><span class="mut">Te mandamos un link a ${esc(m)}. Abrilo desde este mismo celu o compu y vas a volver acá ya adentro.</span></div>`}
- catch(e){b.disabled=false;b.textContent='Mandarme el link';e.textContent=/rate|seconds/i.test(e.message||'')?'Esperá un minuto antes de pedir otro link.':'No se pudo mandar. Revisá tu internet.'}}
+ catch(e){b.disabled=false;b.textContent='Mandarme el link';e.textContent=/rate|seconds/i.test(e.message||'')?'Esperá un minuto antes de pedir otro link.':/captcha/i.test(e.message||'')?'No pudimos comprobar que sos una persona. Esperá unos segundos y probá de nuevo.':'No se pudo mandar. Revisá tu internet.'}}
 async function alNew(){const i=$('#alApodo'),ap=(i.value||'').trim();if(!ap){i.focus();return}const b=$('#alNew');b.disabled=true;
  try{const {data,error}=await PROFE.c.rpc('crear_alumno',{p_apodo:ap});if(error)throw error;await renderCloud({apodo:ap,code:data})}catch(e){b.disabled=false;toast('No se pudo crear el alumno. Probá de nuevo.')}}
 let RMC=null;
@@ -702,7 +711,7 @@ function home(){
  const L=readLink();
  const RP=readRep();
  $('#sentBox').innerHTML=RP?homeRep(RP):L?`<div class="sent"><small>Te mandaron una versión${L.for?' para '+esc(L.for):''}</small><b>${esc(L.name||'Práctica')}</b><span>${L.n} ejercicios de dictado ${L.k==='r'?'rítmico':'melódico'} · ${L.ts}/4${L.k==='m'?' · clave de '+(L.c==='f'?'fa':'sol'):''}${DB.sets[L.id]?' · tu último resultado: '+DB.sets[L.id].avg+'%':''}</span><button class="pri" id="goSet">${DB.sets[L.id]?'Hacerla de nuevo':'Empezar'}</button></div>`:'';
- const nm=DB.name;$('#me').innerHTML=`<button class="avb" id="toAva" aria-label="Cambiar mi muñequito">${ava(null,conCarga())}</button><div><h1>${nm?'Hola, '+esc(nm):'¡Bienvenido!'}</h1><div class="pills"><span class="pill">${COIN}${fmtN(DB.pts)} puntos</span><span class="pill">${FIRE}${DB.sd===today()||DB.sn?(DB.sn||0):0} ${(DB.sn||0)===1?'día':'días'} de racha</span></div></div>`;
+ const nm=DB.name;$('#me').innerHTML=`<button class="avb" id="toAva" aria-label="Cambiar mi muñequito">${ava(null,conCarga())}</button><div><h1>${nm?'Hola, '+esc(nm):'¡Bienvenido!'}</h1><div class="pills"><span class="pill">${COIN}${fmtN(DB.pts)} puntos</span><span class="pill">${FIRE}${streakNow()} ${streakNow()===1?'día':'días'} de racha</span></div></div>`;
  renderMap();
  const h=DB.hist,td=h.filter(x=>x.d===today()).length,avg=h.length?Math.round(h.slice(-30).reduce((a,b)=>a+b.p,0)/Math.min(30,h.length)):0;
  $('#stats').innerHTML=`<div><b>${h.length}</b><span>ejercicios hechos</span></div><div><b>${h.length?avg+'%':'–'}</b><span>promedio reciente</span></div><div><b>${td}</b><span>hoy</span></div>`;
